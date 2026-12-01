@@ -6,7 +6,7 @@
 
 ### **Next-Gen Immigration Platform • AI-Powered Legal Intelligence • 2026 Architecture**
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.0-black?logo=next.js&style=for-the-badge)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?logo=next.js&style=for-the-badge)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.1-149eca?logo=react&style=for-the-badge)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&style=for-the-badge)](https://www.typescriptlang.org/)
 [![AI Ready](https://img.shields.io/badge/AI--Powered-OpenAI/GPT--4.1-412991?logo=openai&style=for-the-badge)](https://openai.com/)
@@ -87,7 +87,7 @@ Framed captures of the live site (current UI).
   <tr>
     <td align="center" width="50%">
       <h3>🎯 Frontend Architecture</h3>
-      <p><strong>Next.js 16.2</strong> • React 19.2 • TypeScript 5.x</p>
+      <p><strong>Next.js 16.4</strong> • React 19.2 • TypeScript 5.x</p>
       <p>App Router • Turbopack • React Compiler</p>
       <p>Server Components • Streaming SSR • Edge Runtime</p>
     </td>
@@ -152,7 +152,7 @@ Framed captures of the live site (current UI).
 ```
 mt-immigration/
 ├── 📸 docs/screenshots/       # Live product captures for README
-├── 🎨 Frontend (Next.js 16.2 + React 19.2)
+├── 🎨 Frontend (Next.js 16.4 + React 19.2)
 │   ├── app/[locale]/          # Internationalized routing (68 pages)
 │   ├── components/             # 50+ Reusable UI components
 │   │   ├── ui/                # Radix UI primitives + custom components
@@ -461,7 +461,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## What’s Modern Here
 
-- **Next.js 16.2** with Turbopack, advanced caching, PWA capabilities, and App Router conventions
+- **Next.js 16.4** with Turbopack, advanced caching, PWA capabilities, and App Router conventions
 - **React 19.2** runtime with modern rendering semantics, server/client composition, and React Compiler
 - **Progressive Web App (PWA)** with service workers, offline functionality, and install prompts
 - **Refined Theming** with semantic surface tokens and a lightweight custom theme toggle
@@ -561,18 +561,18 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 | Area          | Library / Service                             | Version                 |
 | ------------- | --------------------------------------------- | ----------------------- |
-| Framework     | `next`                                        | `16.2.0`                |
+| Framework     | `next`                                        | `16.4.6`                |
 | React         | `react`, `react-dom`                          | `19.2.1`                |
 | Language      | `typescript`                                  | `5.x`                   |
-| Styling       | `tailwindcss`                                 | `3.4.18`                |
+| Styling       | `tailwindcss`                                 | `4.3.3`                 |
 | Motion        | `framer-motion`                               | `12.23.25`              |
-| Validation    | `zod`                                         | `4.1.13`                |
+| Validation    | `zod`                                         | `4.6.7`                 |
 | Forms         | `react-hook-form`                             | `7.68.0`                |
 | UI primitives | Radix UI packages                             | current pinned versions |
 | AI SDK        | `openai`                                      | `6.27.0`                |
 | Rate limiting | `@upstash/ratelimit`, `@upstash/redis`        | `2.0.8`, `1.37.0`       |
 | Analytics     | `@vercel/analytics`, `@vercel/speed-insights` | `2.0.1`, `2.0.0`        |
-| Testing       | `jest`, `@testing-library/react`, `@testing-library/jest-dom` | `29.x`, `13.x`, `5.x` |
+| Testing       | `jest`, `@testing-library/react`, `@testing-library/jest-dom` | `30.x`, `16.x`, `6.x` |
 | PWA           | Service Worker API | Native |
 
 ## Project Structure
