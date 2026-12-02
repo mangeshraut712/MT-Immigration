@@ -169,6 +169,11 @@ function getTodayPuzzleIndex() {
   return day % puzzleModels.length;
 }
 
+export function getChallengeFinishMessage(totalStages: number) {
+  const dockets = totalStages === 1 ? "docket" : "dockets";
+  return `${totalStages} ${dockets}, one clean run. Come back tomorrow for another chamber sequence.`;
+}
+
 export function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -1101,7 +1106,7 @@ export function DocketZipGame() {
                   {hasNextStage
                     ? `Good. Advance to stage ${currentStageNumber + 1} and keep the record moving.`
                     : gameMode === "challenge"
-                      ? "Three dockets, one clean run. Come back tomorrow for another chamber sequence."
+                      ? getChallengeFinishMessage(totalStages)
                       : "Small reset, same standard. Come back tomorrow for the next chamber puzzle."}
                 </p>
               </div>
