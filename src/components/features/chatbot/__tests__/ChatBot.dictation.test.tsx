@@ -51,4 +51,22 @@ describe('ChatBot dictation', () => {
 
         expect(composer.value).toBe('Hello how are you');
     });
+
+    it('does not overwrite edits made after stopping dictation with a late result', () => {
+        render(<ChatBot />);
+        act(() => {
+            window.dispatchEvent(new Event('open-chat'));
+        });
+        const composer = document.getElementById('chat-composer') as HTMLTextAreaElement;
+
+        fireEvent.click(screen.getByRole('button', { name: 'Start dictation' }));
+        speak('hello there');
+        expect(composer.value).toBe('hello there');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Stop dictation' }));
+        fireEvent.change(composer, { target: { value: 'hello there, edited by hand' } });
+        speak('hello there friend');
+
+        expect(composer.value).toBe('hello there, edited by hand');
+    });
 });

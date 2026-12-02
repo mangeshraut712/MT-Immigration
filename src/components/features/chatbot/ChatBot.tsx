@@ -323,7 +323,13 @@ export function ChatBot() {
   }
 
   function stopDictation() {
-    recognitionRef.current?.stop();
+    const recognition = recognitionRef.current;
+    if (recognition) {
+      // The composer unlocks right away; a result delivered while the recognizer
+      // winds down must not overwrite what the user types next
+      recognition.onresult = null;
+      recognition.stop();
+    }
     recognitionRef.current = null;
     setIsDictating(false);
     setDictationStatus(copy.dictationStopped);
