@@ -65,6 +65,16 @@ export function useKeyboardShortcut(
             const isAltPressed = alt ? event.altKey : !event.altKey;
             const isMetaPressed = meta ? event.metaKey : !event.metaKey;
 
+            // Plain-letter shortcuts must not fire (or swallow the key) while typing
+            const target = event.target as HTMLElement | null;
+            const isTyping =
+                !!target &&
+                (target.isContentEditable ||
+                    target.tagName === 'INPUT' ||
+                    target.tagName === 'TEXTAREA' ||
+                    target.tagName === 'SELECT');
+            if (isTyping && !ctrl && !alt && !meta) return;
+
             if (
                 event.key.toLowerCase() === key.toLowerCase() &&
                 isCtrlPressed &&
