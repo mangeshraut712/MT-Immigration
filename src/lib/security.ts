@@ -133,9 +133,12 @@ export function isSafeContactHref(value: string, kind: "tel" | "mailto") {
 const IPV4_ADDRESS =
   /^(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 const IPV6_ADDRESS = /^[0-9a-f:]{2,64}$/i;
+const IPV4_MAPPED_IPV6 = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i;
 
 function normalizeClientAddress(value: string) {
-  const token = value.trim().split(/\s+/)[0] ?? "";
+  const first = value.trim().split(/\s+/)[0] ?? "";
+  // Dual-stack servers report IPv4 clients as "::ffff:203.0.113.5"; key them as the plain IPv4.
+  const token = IPV4_MAPPED_IPV6.exec(first)?.[1] ?? first;
   if (IPV4_ADDRESS.test(token)) {
     return token;
   }
