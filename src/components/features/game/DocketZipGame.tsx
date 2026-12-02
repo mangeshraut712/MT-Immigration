@@ -360,7 +360,10 @@ export function DocketZipGame() {
           .parSeconds ?? Number.MAX_SAFE_INTEGER),
     );
 
-  const initializePuzzleState = useCallback((nextModel: PuzzleModel) => {
+  const initializePuzzleState = useCallback((
+    nextModel: PuzzleModel,
+    options?: { preserveStageHints?: boolean },
+  ) => {
     setPath([nextModel.startIndex]);
     setNextClue(2);
     setFeedback(null);
@@ -370,7 +373,9 @@ export function DocketZipGame() {
     setStartedAt(null);
     setIsTracing(false);
     setSolvedStreak(null);
-    setStageHintsUsed(0);
+    if (!options?.preserveStageHints) {
+      setStageHintsUsed(0);
+    }
     suppressNextClickRef.current = null;
   }, []);
 
@@ -380,7 +385,9 @@ export function DocketZipGame() {
         currentResults.filter((result) => result.puzzleId !== model.puzzle.id),
       );
     }
-    initializePuzzleState(model);
+    initializePuzzleState(model, {
+      preserveStageHints: gameMode === "challenge",
+    });
   }, [gameMode, initializePuzzleState, model]);
 
   const startChallengeRun = useCallback(() => {
@@ -1233,6 +1240,13 @@ export function DocketZipGame() {
                   onClick={() => {
                     if (gameMode === "challenge") {
                       if (!completed && index !== activePuzzleIndex) {
+                        return;
+                      }
+
+                      if (index === activePuzzleIndex) {
+                        initializePuzzleState(puzzleModels[index], {
+                          preserveStageHints: !isSolved,
+                        });
                         return;
                       }
 
