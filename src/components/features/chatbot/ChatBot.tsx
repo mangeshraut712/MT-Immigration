@@ -348,14 +348,19 @@ export function ChatBot() {
     recognition.interimResults = true;
     recognition.lang = speechRecognitionLang(uiLocale);
 
+    // The composer is locked while dictating, so this is the text to append to.
+    // Each result event carries the whole utterance so far (interim included),
+    // so it replaces the previous dictation instead of adding to it.
+    const draftBeforeDictation = input;
+
     recognition.onresult = (event) => {
       const transcript = Array.from(event.results)
         .map((result) => result[0]?.transcript || "")
         .join(" ");
 
-      setInput((currentInput) =>
+      setInput(
         sanitizeChatDraft(
-          `${currentInput.trimEnd()}${currentInput.trim() ? " " : ""}${transcript}`.slice(
+          `${draftBeforeDictation.trimEnd()}${draftBeforeDictation.trim() ? " " : ""}${transcript}`.slice(
             0,
             CHAT_MESSAGE_MAX_LENGTH,
           ),
