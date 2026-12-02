@@ -125,7 +125,7 @@ function createMessageId() {
 }
 
 function sanitizeChatDraft(value: string) {
-  return sanitizeMultilineText(value, { trim: false });
+  return sanitizeMultilineText(value, { trim: false, maxLength: CHAT_MESSAGE_MAX_LENGTH });
 }
 
 function renderInlineContent(content: string, keyPrefix: string) {
