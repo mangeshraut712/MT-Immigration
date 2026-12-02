@@ -64,14 +64,13 @@ const variants = {
   }),
 };
 
-function getStepErrors(
+export function getStepErrors(
   step: number,
   formData: IntakeFormData,
   copy: IntakeCopy,
 ): IntakeErrors {
   const errors: IntakeErrors = {};
   const normalizedName = sanitizeSingleLineText(formData.name);
-  const normalizedEmail = sanitizeEmail(formData.email);
   const normalizedPhone = sanitizePhone(formData.phone);
   const normalizedLanguage = sanitizeSingleLineText(formData.language);
   const normalizedCaseType = sanitizeSingleLineText(formData.caseType);
@@ -82,7 +81,7 @@ function getStepErrors(
       errors.name = copy.errors.name;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    if (!intakeSchema.shape.email.safeParse(formData.email).success) {
       errors.email = copy.errors.email;
     }
 
