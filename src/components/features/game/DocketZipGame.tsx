@@ -1243,6 +1243,13 @@ export function DocketZipGame() {
                         return;
                       }
 
+                      if (index === activePuzzleIndex) {
+                        initializePuzzleState(puzzleModels[index], {
+                          preserveStageHints: !isSolved,
+                        });
+                        return;
+                      }
+
                       setChallengeStageIndex(stageNumber - 1);
                       initializePuzzleState(puzzleModels[index]);
                       return;
