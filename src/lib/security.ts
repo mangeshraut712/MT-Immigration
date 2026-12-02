@@ -34,12 +34,17 @@ export function serializeJsonLd(value: unknown) {
 }
 
 function isBlockedHostname(hostname: string) {
-  const host = hostname.toLowerCase().replace(/\.+$/, "");
+  // URL#hostname keeps the brackets around IPv6 literals ("[::1]").
+  const host = hostname
+    .toLowerCase()
+    .replace(/\.+$/, "")
+    .replace(/^\[|\]$/g, "");
   return (
     host === "localhost" ||
     host === "127.0.0.1" ||
     host === "0.0.0.0" ||
     host === "::1" ||
+    host === "::" ||
     host.endsWith(".localhost")
   );
 }

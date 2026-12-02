@@ -38,6 +38,12 @@ describe("sanitizePublicHttpsUrl", () => {
     expect(sanitizePublicHttpsUrl("//evil.example")).toBeNull();
     expect(sanitizePublicHttpsUrl("https://127.0.0.1/admin")).toBeNull();
   });
+
+  it("rejects bracketed IPv6 loopback and unspecified hosts", () => {
+    expect(sanitizePublicHttpsUrl("https://[::1]/admin")).toBeNull();
+    expect(sanitizePublicHttpsUrl("https://[::]/admin")).toBeNull();
+    expect(sanitizePublicHttpsUrl("https://[2001:db8::1]/ok")).toBe("https://[2001:db8::1]/ok");
+  });
 });
 
 describe("chat link and content guards", () => {
