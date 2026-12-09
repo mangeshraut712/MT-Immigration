@@ -103,6 +103,12 @@ export function LanguageSwitcher({
       return;
     }
 
+    if (event.key === "Tab" && event.shiftKey) {
+      event.preventDefault();
+      closeMenu(true);
+      return;
+    }
+
     if (event.key === "ArrowDown") {
       event.preventDefault();
       items[(index + 1) % items.length]?.focus();
@@ -175,6 +181,7 @@ export function LanguageSwitcher({
               key={locale}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               onClick={() => onSelectChange(locale)}
               aria-current={locale === currentLocale ? "true" : undefined}
               className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${locale === currentLocale
