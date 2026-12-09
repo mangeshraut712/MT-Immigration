@@ -247,9 +247,15 @@ USE_FASTAPI_AGENTS=true npm run dev
 #### 📄 **Static production preview**
 ```bash
 GITHUB_PAGES=true NEXT_PUBLIC_BASE_PATH=/MT-Immigration NEXT_PUBLIC_SITE_URL=https://mangeshraut712.github.io/MT-Immigration npm run build
-npm start
+
+# Serve the export at the same subpath as GitHub Pages.
+preview_dir="$(mktemp -d)"
+mkdir -p "$preview_dir/MT-Immigration"
+cp -a out/. "$preview_dir/MT-Immigration/"
+npx --yes serve "$preview_dir" -l tcp://127.0.0.1:3000
 ```
-*Exports `out/` and serves it locally. GitHub Pages is the production host.*
+
+Open [the local preview](http://127.0.0.1:3000/MT-Immigration/en/). After stopping the server, remove the temporary preview directory with `rm -r "$preview_dir"`.
 
 ---
 
