@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { BackToTop } from "@/components/layout/BackToTop";
 
-const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY")!;
+const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
 
 function setScrollY(value: number) {
   Object.defineProperty(window, "scrollY", { configurable: true, value });
@@ -9,7 +9,11 @@ function setScrollY(value: number) {
 
 describe("BackToTop", () => {
   afterEach(() => {
-    Object.defineProperty(window, "scrollY", originalScrollY);
+    if (originalScrollY) {
+      Object.defineProperty(window, "scrollY", originalScrollY);
+    } else {
+      Reflect.deleteProperty(window, "scrollY");
+    }
   });
 
   it("is available when a restored scroll position already exceeds the threshold", () => {
