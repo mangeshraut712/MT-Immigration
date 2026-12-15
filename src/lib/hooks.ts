@@ -60,6 +60,16 @@ export function useKeyboardShortcut(
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            // Plain-letter shortcuts must not fire (or swallow the key) while the user types in a field.
+            const target = event.target as HTMLElement | null;
+            if (
+                target &&
+                (target.isContentEditable ||
+                    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+            ) {
+                return;
+            }
+
             const isCtrlPressed = ctrl ? event.ctrlKey : !event.ctrlKey;
             const isShiftPressed = shift ? event.shiftKey : !event.shiftKey;
             const isAltPressed = alt ? event.altKey : !event.altKey;
