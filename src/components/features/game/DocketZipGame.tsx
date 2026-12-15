@@ -159,14 +159,19 @@ export const puzzleModels = docketZipPuzzles.map((puzzle) => {
   } satisfies PuzzleModel;
 });
 
-function getTodayPuzzleIndex() {
-  const now = new Date();
+export function getTodayPuzzleIndex(now = new Date()) {
+  // Keep the 2026 order, but count local calendar days across year boundaries.
   const day = Math.floor(
     (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
-      Date.UTC(now.getFullYear(), 0, 0)) /
+      Date.UTC(2026, 0, 0)) /
       86_400_000,
   );
-  return day % puzzleModels.length;
+  return ((day % puzzleModels.length) + puzzleModels.length) % puzzleModels.length;
+}
+
+export function getChallengeFinishMessage(totalStages: number) {
+  const dockets = totalStages === 1 ? "docket" : "dockets";
+  return `${totalStages} ${dockets}, one clean run. Come back tomorrow for another chamber sequence.`;
 }
 
 export function getLocalDateKey(date = new Date()) {
@@ -1108,7 +1113,7 @@ export function DocketZipGame() {
                   {hasNextStage
                     ? `Good. Advance to stage ${currentStageNumber + 1} and keep the record moving.`
                     : gameMode === "challenge"
-                      ? "Three dockets, one clean run. Come back tomorrow for another chamber sequence."
+                      ? getChallengeFinishMessage(totalStages)
                       : "Small reset, same standard. Come back tomorrow for the next chamber puzzle."}
                 </p>
               </div>

@@ -15,6 +15,21 @@ describe("request guards", () => {
     ).toBe("203.0.113.8");
   });
 
+  it("keys an IPv4-mapped IPv6 client as its IPv4 address, not 'unknown'", () => {
+    const headers = new Map<string, string>([
+      ["x-forwarded-for", "::ffff:203.0.113.5, 10.0.0.1"],
+    ]);
+
+    expect(
+      clientKeyFromHeaders((name) => headers.get(name) ?? null),
+    ).toBe("203.0.113.5");
+    expect(
+      clientKeyFromHeaders((name) =>
+        name === "x-real-ip" ? "::ffff:999.0.113.5" : null,
+      ),
+    ).toBe("unknown");
+  });
+
   it("rejects an oversized body even without content-length", async () => {
     const payload = Uint8Array.from("x".repeat(50), (character) =>
       character.charCodeAt(0),

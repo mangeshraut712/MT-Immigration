@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import {
   DocketZipGame,
   findCompletion,
+  getChallengeFinishMessage,
   getLocalDateKey,
   getPreviousLocalDateKey,
   puzzleModels,
@@ -190,5 +191,14 @@ describe("DocketZipGame hint reset", () => {
     expect(
       screen.getByText("Run complete with 1 clerk note used."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("getChallengeFinishMessage", () => {
+  it("counts every docket in the run instead of a hard-coded three", () => {
+    expect(getChallengeFinishMessage(puzzleModels.length)).toMatch(
+      new RegExp(`^${puzzleModels.length} dockets, one clean run\\.`),
+    );
+    expect(puzzleModels.length).not.toBe(3);
   });
 });
