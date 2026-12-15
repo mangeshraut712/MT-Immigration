@@ -90,6 +90,7 @@ export function sanitizePhone(
   options?: Omit<SanitizeOptions, 'multiline' | 'lowercase'> & { maxLength?: number }
 ) {
   const maxLength = options?.maxLength ?? DEFAULT_MAX_LENGTHS.phone;
+  const trim = options?.trim ?? true;
   if (!value || typeof value !== 'string') {
     return '';
   }
@@ -98,8 +99,7 @@ export function sanitizePhone(
     .replace(/\r\n?/g, ' ')
     .replace(CONTROL_CHAR_PATTERN, '')
     .replace(PHONE_ALLOWED_PATTERN, '')
-    .replace(MULTISPACE_PATTERN, ' ')
-    .trim();
+    .replace(MULTISPACE_PATTERN, ' ');
 
-  return cleaned.slice(0, maxLength);
+  return (trim ? cleaned.trim() : cleaned).slice(0, maxLength);
 }

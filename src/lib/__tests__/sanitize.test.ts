@@ -85,6 +85,15 @@ describe('sanitizePhone', () => {
         expect(formatted.length).toBeGreaterThan(20);
     });
 
+    it('keeps the space after a digit group while the user is typing (trim: false)', () => {
+        expect(sanitizePhone('555 ', { trim: false })).toBe('555 ');
+        expect(sanitizePhone('+1 (555) ', { trim: false })).toBe('+1 (555) ');
+    });
+
+    it('still trims by default', () => {
+        expect(sanitizePhone(' 555 ')).toBe('555');
+    });
+
     it('should limit to phone max length (40)', () => {
         const longPhone = `+${'1'.repeat(80)}`;
         const result = sanitizePhone(longPhone);
