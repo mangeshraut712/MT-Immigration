@@ -68,4 +68,19 @@ describe("IntakeForm", () => {
       })),
     );
   });
+
+  it("rejects on step 1 the emails the server schema would reject", () => {
+    const copy = runtimeUiCopy.en.intake;
+    const base = {
+      ...defaultIntakeFormData,
+      name: "Jo Doe",
+      phone: "5551234567",
+      language: "English",
+    };
+
+    for (const email of ["a@b.c", "john@example.c", "john@a..com"]) {
+      expect(getStepErrors(1, { ...base, email }, copy).email).toBe(copy.errors.email);
+    }
+    expect(getStepErrors(1, { ...base, email: "john@example.com" }, copy).email).toBeUndefined();
+  });
 });
