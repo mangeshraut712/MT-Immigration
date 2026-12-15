@@ -64,7 +64,7 @@ const variants = {
   }),
 };
 
-function getStepErrors(
+export function getStepErrors(
   step: number,
   formData: IntakeFormData,
   copy: IntakeCopy,
@@ -82,7 +82,9 @@ function getStepErrors(
       errors.name = copy.errors.name;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    // Same rule as the server schema, so step 1 cannot accept an address (e.g. "a@b.c")
+    // that the final submit then rejects with no email field on screen.
+    if (!intakeSchema.shape.email.safeParse(normalizedEmail).success) {
       errors.email = copy.errors.email;
     }
 

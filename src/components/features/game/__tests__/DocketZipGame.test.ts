@@ -1,5 +1,6 @@
 import {
   findCompletion,
+  getChallengeFinishMessage,
   getLocalDateKey,
   getPreviousLocalDateKey,
   puzzleModels,
@@ -100,5 +101,14 @@ describe("findCompletion", () => {
       ]),
     };
     expect(findCompletion(reversedClues, 0, 1, 1, new Map())).toBeNull();
+  });
+});
+
+describe("getChallengeFinishMessage", () => {
+  it("counts every docket in the run instead of a hard-coded three", () => {
+    expect(getChallengeFinishMessage(puzzleModels.length)).toMatch(
+      new RegExp(`^${puzzleModels.length} dockets, one clean run\\.`),
+    );
+    expect(puzzleModels.length).not.toBe(3);
   });
 });

@@ -16,7 +16,9 @@ export const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.preprocess(
     (value) =>
-      typeof value === "string" ? sanitizeMultilineText(value) : value,
+      typeof value === "string"
+        ? sanitizeMultilineText(value, { maxLength: CHAT_MESSAGE_MAX_LENGTH })
+        : value,
     z.string().min(1).max(CHAT_MESSAGE_MAX_LENGTH),
   ),
 });

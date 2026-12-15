@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
@@ -50,6 +51,34 @@ describe("LanguageSwitcher", () => {
     fireEvent.click(findLocaleItem(items, "Español"));
 
     expect(mockPush).toHaveBeenCalledWith("/es");
+  });
+
+  it("tabs directly out of the menu to the next control", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <LanguageSwitcher currentLocale="en" />
+        <button>Next control</button>
+      </>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /change language/i }));
+    expect(document.activeElement).toBe(findLocaleItem(screen.getAllByRole("menuitem"), "English"));
+
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Next control" }));
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("closes and returns focus to the trigger when tabbing backward", async () => {
+    const user = userEvent.setup();
+    render(<LanguageSwitcher currentLocale="en" />);
+    const trigger = screen.getByRole("button", { name: /change language/i });
+
+    await user.click(trigger);
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("wraps arrow-key navigation and closes on Escape restoring trigger focus", () => {
