@@ -71,7 +71,6 @@ export function getStepErrors(
 ): IntakeErrors {
   const errors: IntakeErrors = {};
   const normalizedName = sanitizeSingleLineText(formData.name);
-  const normalizedEmail = sanitizeEmail(formData.email);
   const normalizedPhone = sanitizePhone(formData.phone);
   const normalizedLanguage = sanitizeSingleLineText(formData.language);
   const normalizedCaseType = sanitizeSingleLineText(formData.caseType);
@@ -82,9 +81,7 @@ export function getStepErrors(
       errors.name = copy.errors.name;
     }
 
-    // Same rule as the server schema, so step 1 cannot accept an address (e.g. "a@b.c")
-    // that the final submit then rejects with no email field on screen.
-    if (!intakeSchema.shape.email.safeParse(normalizedEmail).success) {
+    if (!intakeSchema.shape.email.safeParse(formData.email).success) {
       errors.email = copy.errors.email;
     }
 
