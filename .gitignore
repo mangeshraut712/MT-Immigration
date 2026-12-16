@@ -73,3 +73,7 @@ Thumbs.db
 # Local agent tooling
 .agents/
 skills-lock.json
+
+
+# Tester Army reports and artifacts
+.e2e/

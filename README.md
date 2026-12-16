@@ -877,6 +877,25 @@ _High-level flow of the deployed web experience and supporting services._
 
 <!-- codex:project-diagram:end -->
 
+## Production browser checks
+
+The official [Tester Army e2e runner](https://github.com/tester-army/e2e) is pinned
+as a development dependency: `e2e` 0.26.1, `@e2e-dev/web` 0.17.2, and Playwright
+1.65.1. Use Node 24.8+ and run `npm run test:flows:ci`. This builds the actual Next.js
+static Pages export and runs eight browser journeys on both 1440px desktop and 375px
+mobile. The runner manages free loopback ports and stops its servers. No AI model
+or provider key is needed; runner and Next.js telemetry are disabled. Tests abort
+all non-loopback browser requests, including analytics.
+
+Coverage: intake validation, data preservation between steps, consent gating and
+honest unsent submission; local assistant suggestions, topic responses, unknown
+question recovery, HTML injection prevention, conversation retention, and action
+links; all nine service detail dialogs and dismissal; FAQ disclosure; mobile menu
+and section navigation; missing-page recovery; responsive overflow. Reports live
+in `.e2e/report.json` and are uploaded by the browser CI workflow.
+
+The tests use synthetic form data and exercise the static host fallback. They never book appointments or contact the office. For the existing Playwright suite use `npm run test:e2e`.
+
 ## License
 
 Copyright © M&T Immigration Law Firm.

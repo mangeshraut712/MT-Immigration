@@ -356,7 +356,7 @@
     --header-height: 4rem;
   }
 
-  .dark {
+  :root.dark {
     /* Inverse of light mode: deep neutral canvas with warm readable foreground */
     --background: 240 10% 3.9%;
     --foreground: 40 20% 98%;

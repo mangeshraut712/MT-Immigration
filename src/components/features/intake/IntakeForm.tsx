@@ -683,37 +683,37 @@ export default function IntakeForm() {
                   <div className="space-y-3 rounded-xl border border-border bg-muted/50 p-6 text-sm">
                     <div className="flex justify-between border-b border-border/50 py-2">
                       <span className="text-muted-foreground">{copy.reviewLabels.name}</span>
-                      <span className="font-medium">
+                      <span className="min-w-0 break-all ps-3 text-end font-medium">
                         {formData.name || "—"}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-border/50 py-2">
                       <span className="text-muted-foreground">{copy.reviewLabels.email}</span>
-                      <span className="font-medium">
+                      <span className="min-w-0 break-all ps-3 text-end font-medium">
                         {formData.email || "—"}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-border/50 py-2">
                       <span className="text-muted-foreground">{copy.reviewLabels.phone}</span>
-                      <span className="font-medium">
+                      <span className="min-w-0 break-all ps-3 text-end font-medium">
                         {formData.phone || "—"}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-border/50 py-2">
                       <span className="text-muted-foreground">{copy.reviewLabels.language}</span>
-                      <span className="font-medium">
+                      <span className="min-w-0 break-all ps-3 text-end font-medium">
                         {formData.language || "—"}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-border/50 py-2">
                       <span className="text-muted-foreground">{copy.reviewLabels.caseType}</span>
-                      <span className="font-medium">
+                      <span className="min-w-0 break-all ps-3 text-end font-medium">
                         {formData.caseType || "—"}
                       </span>
                     </div>
                     <div className="py-2">
                       <span className="text-muted-foreground">{copy.reviewLabels.summary}</span>
-                      <p className="mt-2 rounded-lg bg-background p-4 leading-relaxed text-foreground">
+                      <p className="mt-2 wrap-anywhere rounded-lg bg-background p-4 leading-relaxed text-foreground">
                         {formData.summary || "—"}
                       </p>
                     </div>
@@ -774,7 +774,7 @@ export default function IntakeForm() {
                       type="submit"
                       size="lg"
                       className="h-12 flex-1 rounded-full font-semibold"
-                      disabled={isSubmitting || retryAfterSeconds > 0}
+                      disabled={!formData.consent || isSubmitting || retryAfterSeconds > 0}
                     >
                       {isSubmitting ? (
                         <>

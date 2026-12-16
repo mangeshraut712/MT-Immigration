@@ -608,7 +608,7 @@ export function ChatBot() {
               <button
                 type="button"
                 onClick={closeChat}
-                className="relative z-10 rounded-full p-2 text-white/80 transition-all hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-white/80 transition-all hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
                 aria-label={copy.closeChat}
               >
                 <X size={18} />
@@ -772,6 +772,7 @@ export function ChatBot() {
                       {message.suggestions.map((suggestion) => (
                         <button
                           key={`${message.id}-${suggestion}`}
+                          disabled={isTyping}
                           onClick={() => sendMessage(suggestion)}
                           className="rounded-full border border-border/50 bg-card/60 px-3 py-1.5 text-[11px] font-medium text-muted-foreground shadow-xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-background hover:text-foreground hover:shadow-md active:translate-y-0"
                         >

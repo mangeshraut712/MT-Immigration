@@ -67,6 +67,7 @@ const intentAgentMap = {
   citizenship: "strategy",
   deportation: "deadlines",
   pricing: "screening",
+  services: "screening",
   consultation: "screening",
   timeline: "deadlines",
   documents: "documents",

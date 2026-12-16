@@ -11,6 +11,7 @@ export type IntentType =
   | "asylum"
   | "citizenship"
   | "deportation"
+  | "services"
   | "pricing"
   | "consultation"
   | "timeline"
@@ -109,6 +110,11 @@ export const LEGAL_KNOWLEDGE_BASE: Record<IntentType, LegalResponse> = {
       "What are my rights?",
     ],
     action: { label: "EMERGENCY CONSULT", link: "/#contact" },
+  },
+  services: {
+    text: "**Immigration Services:**\n\nExplore our service list and select a topic for details or contact the office.",
+    suggestions: ["Student visa", "Visitor visa", "Book consultation"],
+    action: { label: "Explore Services", link: "/#services" },
   },
   pricing: {
     text: "**Transparent Low-Bono Pricing:**\n\nWe believe in affordable justice. Examples of our legal fees:\n\n• **Consultation:** $20 (15m) / $40 (30m) - *Credited to your case!*\n• **Visitor Visa:** $350+\n• **Work Permit:** $250+\n• **Fiancé Visa:** $950+\n• **Marriage Green Card:** $1,800+\n\n*Does not include USCIS government filing fees.* Payment plans available via Stripe.",
@@ -255,7 +261,11 @@ export function detectIntent(message: string): IntentType {
     return "citizenship";
 
   // Logistics
+  if (/\b(?:what services|show services|what do you offer|explore services)\b/.test(msg) || msg.trim() === "services")
+    return "services";
   if (
+    msg.includes("how much") ||
+    msg.includes("pricing") ||
     msg.includes("price") ||
     msg.includes("cost") ||
     msg.includes("fee") ||
