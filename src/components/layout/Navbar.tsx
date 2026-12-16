@@ -209,8 +209,8 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
                 className="transition-all"
               >
                 <SiteLogo
-                  imageClassName="border-black/5 dark:border-white/10"
-                  nameClassName="hidden text-[1.65rem] leading-none text-foreground sm:block"
+                  imageClassName="size-12 rounded-lg border-black/5 shadow-none dark:border-white/10"
+                  nameClassName="text-xl leading-none text-foreground sm:text-2xl lg:hidden xl:block"
                   priority
                   decorative
                 />

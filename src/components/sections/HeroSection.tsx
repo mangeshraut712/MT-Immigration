@@ -1,92 +1,186 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { ArrowRight, Sparkles, Phone, Clock, FileText } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clock,
+  Download,
+  FileText,
+  Phone,
+} from "lucide-react";
+import { getRuntimeUiLocale } from "@/i18n/runtime-ui";
+import { plannerCopy } from "@/i18n/planner";
+import { Skyline } from "./Skyline";
+import styles from "./hero.module.css";
 
-export function HeroSection() {
-  const tHero = useTranslations("hero");
+type Service = {
+  id: string;
+  title: string;
+  features: string[];
+  requirements: string[];
+};
+
+type Topic = { id: string; service: string; text: string };
+
+function ConsultationPlanner() {
+  const labels = plannerCopy[getRuntimeUiLocale(useLocale())];
+  const t = useTranslations("services");
+  const services = t.raw("items") as Service[];
+  const [serviceId, setServiceId] = useState(services[0].id);
+  const [view, setView] = useState<"features" | "requirements" | "list">(
+    "features",
+  );
+  const [selected, setSelected] = useState<Topic[]>([]);
+  const service = services.find((item) => item.id === serviceId) ?? services[0];
+  const topics =
+    view === "list"
+      ? selected
+      : service[view].map((text) => ({
+          id: [service.id, view, text].join("/"),
+          service: service.title,
+          text,
+        }));
+
+  function toggle(topic: Topic, checked: boolean) {
+    const next = checked
+      ? [...selected, topic]
+      : selected.filter((item) => item.id !== topic.id);
+    setSelected(next);
+    if (!next.length && view === "list") setView("features");
+  }
+
+  function download() {
+    const lines = [
+      labels.title,
+      "",
+      ...selected.map((topic) => `☐ ${topic.service} · ${topic.text}`),
+    ];
+    const file = new Blob(["\uFEFF", lines.join("\n")], {
+      type: "text/plain;charset=utf-8",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "consultation.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
 
   return (
-    <section className="relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden bg-gradient-subtle md:min-h-[90vh]">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-size-[72px_72px] opacity-70 mask-[radial-gradient(ellipse_60%_60%_at_50%_0%,black_40%,transparent_100%)] dark:bg-[linear-gradient(rgba(248,250,252,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(248,250,252,0.06)_1px,transparent_1px)]" />
-      <div className="absolute left-1/2 top-0 h-112 w-md -translate-x-1/2 rounded-full bg-zinc-200/45 blur-[110px] dark:bg-zinc-700/35" />
-
-      <div className="container-wide relative z-10 py-20 text-center sm:py-24 md:pt-32 md:pb-20">
-        {/* Badge */}
-        <div className="mb-8 inline-flex">
-          <Badge
-            variant="secondary"
-            className="glass rounded-full border-border/70 px-5 py-2.5 text-sm font-medium text-muted-foreground shadow-xs backdrop-blur-xl"
-          >
-            <Sparkles className="mr-2 h-4 w-4 text-foreground fill-foreground/15" />
-            {tHero("badge")}
-          </Badge>
-        </div>
-
-        {/* Main headline */}
-        <h1 className="mb-8 text-4xl font-serif font-medium leading-[1.02] tracking-tight sm:text-5xl md:text-7xl lg:text-8xl">
-          <span className="text-foreground drop-shadow-xs">{tHero("title")}</span>
-          <br />
-          <span className="text-zinc-500 italic font-light dark:text-zinc-400">
-            <span className="relative inline-block font-medium text-foreground not-italic">
-              {tHero("titleHighlight")}
-              <span
-                aria-hidden
-                className="absolute -bottom-1 left-0 right-0 h-[2px] origin-left bg-zinc-300 dark:bg-zinc-600"
-              />
+    <section
+      className={styles.planner}
+      aria-labelledby="planner-heading"
+      id="planner"
+    >
+      <h2 id="planner-heading" className="font-serif">
+        {labels.title}
+      </h2>
+      <p>{labels.hint}</p>
+      <div className={styles.select}>
+        <select
+          aria-label={t("title")}
+          value={service.id}
+          onChange={(event) => {
+            setServiceId(event.target.value);
+            setView("features");
+          }}
+        >
+          {services.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden="true" size={18} />
+      </div>
+      <div className={styles.views} role="group" aria-label={t("details")}>
+        <button
+          type="button"
+          onClick={() => setView("features")}
+          aria-pressed={view === "features"}
+        >
+          {t("whatWeHandle")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("requirements")}
+          aria-pressed={view === "requirements"}
+        >
+          {t("keyRequirements")}
+        </button>
+      </div>
+      <div className={styles.topics}>
+        {topics.map((topic) => (
+          <label key={topic.id}>
+            <input
+              type="checkbox"
+              checked={selected.some((item) => item.id === topic.id)}
+              onChange={(event) => toggle(topic, event.target.checked)}
+            />
+            <Check size={16} aria-hidden="true" />
+            <span>
+              {view === "list" && <small>{topic.service}</small>}
+              {topic.text}
             </span>
-          </span>
-        </h1>
+          </label>
+        ))}
+      </div>
+      <div className={styles.controls}>
+        <button
+          type="button"
+          aria-pressed={view === "list"}
+          onClick={() => setView(view === "list" ? "features" : "list")}
+          disabled={!selected.length}
+        >
+          {labels.list} <span aria-live="polite">{selected.length}</span>
+        </button>
+        <button type="button" onClick={download} disabled={!selected.length}>
+          <Download aria-hidden="true" size={17} />
+          {labels.download}
+        </button>
+      </div>
+    </section>
+  );
+}
 
-        {/* Subheadline */}
-        <p className="mx-auto mb-12 max-w-3xl text-balance text-lg leading-relaxed text-muted-foreground sm:text-xl md:text-2xl">
-          {tHero("subtitle")}
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="mb-14 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:gap-4">
-          <Button
-            asChild
-            size="lg"
-            className="group h-12 rounded-full bg-foreground px-6 text-base font-semibold text-background shadow-xl shadow-zinc-900/10 transition-all hover:scale-[1.02] hover:opacity-92 hover:shadow-2xl hover:shadow-zinc-900/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-14 sm:px-8 sm:text-lg sm:hover:scale-105"
-          >
-            <Link href="#contact" className="flex items-center justify-center">
-              {tHero("cta")}
-              <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="h-12 rounded-full border-border/70 bg-background/70 px-6 text-base font-semibold text-foreground shadow-xs backdrop-blur-xs transition-all hover:scale-[1.02] hover:bg-background hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-14 sm:px-8 sm:text-lg sm:hover:scale-105"
-          >
-            <Link href="#services" className="flex items-center justify-center">
-              {tHero("ctaSecondary")}
-            </Link>
-          </Button>
+export function HeroSection() {
+  const t = useTranslations("hero");
+  return (
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={`container-wide ${styles.layout}`}>
+        <div className={styles.intro}>
+          <p className={styles.badge}>{t("badge")}</p>
+          <h1 id="hero-title" className="font-serif">
+            {t("title")} <em>{t("titleHighlight")}</em>
+          </h1>
+          <p className={styles.subtitle}>{t("subtitle")}</p>
+          <div className={styles.actions}>
+            <a href="#contact">
+              {t("cta")}
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
+            <a href="#services">{t("ctaSecondary")}</a>
+          </div>
         </div>
-
-        {/* Refined Trust indicators */}
-        <div className="flex flex-col items-center justify-center gap-2 text-xs font-medium text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-3 sm:text-sm">
-          <div className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:gap-2 sm:px-4 sm:py-2">
-            <Phone size={14} className="text-foreground sm:hidden" />
-            <Phone size={16} className="hidden text-foreground sm:block" />
-            <span>{tHero("directAccess")}</span>
-          </div>
-          <div className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:gap-2 sm:px-4 sm:py-2">
-            <Clock size={14} className="text-foreground sm:hidden" />
-            <Clock size={16} className="hidden text-foreground sm:block" />
-            <span>{tHero("responseTime")}</span>
-          </div>
-          <div className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:gap-2 sm:px-4 sm:py-2">
-            <FileText size={14} className="text-foreground sm:hidden" />
-            <FileText size={16} className="hidden text-foreground sm:block" />
-            <span>{tHero("transparentFees")}</span>
-          </div>
+        <ConsultationPlanner />
+        <Skyline />
+      </div>
+      <div className={styles.trust}>
+        <div className="container-wide">
+          <span>
+            <Phone aria-hidden="true" />
+            {t("directAccess")}
+          </span>
+          <span>
+            <Clock aria-hidden="true" />
+            {t("responseTime")}
+          </span>
+          <span>
+            <FileText aria-hidden="true" />
+            {t("transparentFees")}
+          </span>
         </div>
       </div>
     </section>

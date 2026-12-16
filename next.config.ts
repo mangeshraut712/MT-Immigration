@@ -9,6 +9,7 @@ const githubPagesBasePath = "/MT-Immigration";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  env: { NEXT_PUBLIC_STATIC_PAGES: String(isGithubPages) },
   poweredByHeader: false,
   allowedDevOrigins: ["192.168.1.6", "localhost", "127.0.0.1"],
   serverExternalPackages: ["@upstash/redis", "resend"],

@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -109,7 +110,7 @@ export function ServicesSection() {
                   viewport={{ once: true }}
                   transition={{ delay: shouldReduceMotion ? 0 : index * 0.05, duration: shouldReduceMotion ? 0 : 0.3 }}
                   whileHover={shouldReduceMotion ? {} : { y: -4 }}
-                  className="surface-panel group relative flex h-full flex-col rounded-2xl p-6 text-left transition-all duration-300 hover:border-border hover:shadow-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:p-8"
+                  className="surface-panel group relative flex h-full flex-col rounded-2xl p-6 text-start transition-all duration-300 hover:border-border hover:shadow-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:p-8"
                 >
                   <div className="mb-6 inline-flex rounded-xl bg-muted p-3 text-foreground transition-all duration-300 group-hover:scale-110 group-hover:bg-foreground group-hover:text-background">
                     <service.icon size={28} strokeWidth={1.5} />
@@ -130,7 +131,7 @@ export function ServicesSection() {
                     >
                       {service.timeline}
                     </Badge>
-                    <div className="flex -translate-x-2 items-center text-sm font-semibold text-foreground opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+                    <div className="flex items-center text-sm font-semibold text-foreground">
                       {tServices("details")}{" "}
                       <ChevronRight size={16} className="ml-1" />
                     </div>
@@ -138,7 +139,7 @@ export function ServicesSection() {
                 </motion.button>
               </DialogTrigger>
 
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-none">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[90vh]">
                 <DialogHeader>
                   <div className="flex items-center gap-4 mb-4">
                     <div className="rounded-xl bg-muted p-3 text-foreground">
@@ -220,19 +221,23 @@ export function ServicesSection() {
                     asChild
                     className="h-12 flex-1 rounded-xl bg-foreground text-base text-background hover:opacity-92"
                   >
-                    <Link href={localizeHref(pathname, "/#contact")}>
-                      {tServices("bookConsultation")}
-                      <ArrowRight size={16} className="ml-2" />
-                    </Link>
+                    <DialogClose asChild>
+                      <Link href={localizeHref(pathname, "/#contact")}>
+                        {tServices("bookConsultation")}
+                        <ArrowRight size={16} className="ml-2" />
+                      </Link>
+                    </DialogClose>
                   </Button>
                   <Button
                     variant="outline"
                     className="h-12 flex-1 rounded-xl border-border/70 text-base hover:bg-muted"
                     asChild
                   >
-                    <Link href={localizeHref(pathname, "/#pricing")}>
-                      {tServices("viewPricing", { price: service.price })}
-                    </Link>
+                    <DialogClose asChild>
+                      <Link href={localizeHref(pathname, "/#pricing")}>
+                        {tServices("viewPricing", { price: service.price })}
+                      </Link>
+                    </DialogClose>
                   </Button>
                 </div>
               </DialogContent>
