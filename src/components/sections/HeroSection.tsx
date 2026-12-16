@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -34,6 +34,8 @@ function ConsultationPlanner() {
     "features",
   );
   const [selected, setSelected] = useState<Topic[]>([]);
+  const topicList = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<number | null>(null);
   const service = services.find((item) => item.id === serviceId) ?? services[0];
   const topics =
     view === "list"
@@ -44,12 +46,27 @@ function ConsultationPlanner() {
           text,
         }));
 
+  useLayoutEffect(() => {
+    const index = pendingFocus.current;
+    if (index === null) return;
+    pendingFocus.current = null;
+    topicList.current?.querySelectorAll("input")[index]?.focus();
+  }, [selected]);
+
   function toggle(topic: Topic, checked: boolean) {
     const next = checked
       ? [...selected, topic]
       : selected.filter((item) => item.id !== topic.id);
     setSelected(next);
-    if (!next.length && view === "list") setView("features");
+    if (view === "list" && !checked) {
+      const index = selected.findIndex((item) => item.id === topic.id);
+      if (next.length) {
+        pendingFocus.current = Math.min(index, next.length - 1);
+      } else {
+        setView("features");
+        pendingFocus.current = 0;
+      }
+    }
   }
 
   function download() {
@@ -111,7 +128,7 @@ function ConsultationPlanner() {
           {t("keyRequirements")}
         </button>
       </div>
-      <div className={styles.topics}>
+      <div className={styles.topics} ref={topicList}>
         {topics.map((topic) => (
           <label key={topic.id}>
             <input
