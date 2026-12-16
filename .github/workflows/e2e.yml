@@ -1,5 +1,7 @@
 name: Production browser regression
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   browser:
     runs-on: ubuntu-latest
