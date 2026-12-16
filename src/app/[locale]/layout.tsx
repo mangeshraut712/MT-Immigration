@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Inter, DM_Serif_Display } from "next/font/google";
 import clsx from "clsx";
@@ -55,11 +55,12 @@ export default async function LocaleLayout({
     if (!validLocale) {
         notFound();
     }
+    setRequestLocale(locale);
     const translationNotice = getLocaleTranslationNotice(locale);
 
     // Providing all messages to the client
     // side is the easiest way to get started
-    const messages = await getMessages();
+    const messages = await getMessages({ locale });
 
     return (
         <html
@@ -93,7 +94,7 @@ export default async function LocaleLayout({
                 className="antialiased bg-background text-foreground font-sans"
                 suppressHydrationWarning
             >
-                <NextIntlClientProvider messages={messages}>
+                <NextIntlClientProvider locale={locale} messages={messages}>
                     <Providers>
                         <SiteStructuredData />
                         <a

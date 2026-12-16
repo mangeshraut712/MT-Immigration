@@ -37,6 +37,8 @@ import {
 import { cn } from "@/lib/utils";
 import { getRuntimeUiLocale, runtimeUiCopy } from "@/i18n/runtime-ui";
 
+const staticPages = process.env.NEXT_PUBLIC_STATIC_PAGES === "true";
+
 type IntakeField = keyof IntakeFormData;
 type IntakeErrors = Partial<Record<IntakeField, string>>;
 type IntakeCopy = (typeof runtimeUiCopy)[keyof typeof runtimeUiCopy]["intake"];
@@ -232,6 +234,12 @@ export default function IntakeForm() {
 
       setFormData(parsedPayload.data);
 
+      // The Pages export has no intake endpoint. Keep the reviewed draft on the device.
+      if (staticPages) {
+        setServerError(copy.toasts.staticHostUnavailable);
+        return;
+      }
+
       const response = await fetch("/api/intake", {
         method: "POST",
         headers: {
@@ -300,6 +308,11 @@ export default function IntakeForm() {
 
   return (
     <div className="mx-auto w-full max-w-2xl">
+      {staticPages && step === 1 && (
+        <p className="mb-6 rounded-xl border border-amber-600/40 bg-amber-500/10 p-4 text-sm leading-relaxed">
+          {copy.toasts.staticHostUnavailable}
+        </p>
+      )}
       <div className="relative mb-10">
         <div className="absolute left-0 top-5 -z-10 h-0.5 w-full bg-border/70" />
         <motion.div
