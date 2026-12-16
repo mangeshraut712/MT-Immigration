@@ -293,6 +293,7 @@ export function ChatBot() {
   }
 
   function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       closeChat();
@@ -858,6 +859,7 @@ export function ChatBot() {
                     setInput(sanitizeChatDraft(event.target.value))
                   }
                   onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                     if (event.key === "Enter" && !event.shiftKey) {
                       event.preventDefault();
                       void sendMessage();

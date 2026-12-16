@@ -16,6 +16,18 @@ describe('ChatBot composer', () => {
         window.HTMLElement.prototype.scrollIntoView = jest.fn();
     });
 
+    it('keeps the draft and dialog while an input method handles Enter or Escape', () => {
+        render(<ChatBot />);
+        const composer = openComposer();
+        fireEvent.change(composer, { target: { value: '東京' } });
+        expect(fireEvent.keyDown(composer, { key: 'Enter', isComposing: true })).toBe(true);
+        expect(composer.value).toBe('東京');
+        expect(fireEvent.keyDown(composer, { key: 'Escape', isComposing: true })).toBe(true);
+        expect(document.getElementById('chat-composer')).toBe(composer);
+        expect(fireEvent.keyDown(composer, { key: 'Enter', keyCode: 229 })).toBe(true);
+        expect(fireEvent.keyDown(composer, { key: 'Enter', shiftKey: true })).toBe(true);
+    });
+
     it('accepts a draft up to the advertised message limit', () => {
         render(<ChatBot />);
         const composer = openComposer();
