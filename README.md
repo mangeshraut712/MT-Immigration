@@ -2,27 +2,27 @@
 
 <div align="center">
 
-# 🚀 M&T Immigration Law Firm
+# M&T Immigration · Website Concept
 
-### **Next-Gen Immigration Platform • AI-Powered Legal Intelligence • 2026 Architecture**
+A multilingual service directory and consultation planner built with Next.js.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?logo=next.js&style=for-the-badge)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.1-149eca?logo=react&style=for-the-badge)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&style=for-the-badge)](https://www.typescriptlang.org/)
 [![AI Ready](https://img.shields.io/badge/AI--Powered-OpenAI/GPT--4.1-412991?logo=openai&style=for-the-badge)](https://openai.com/)
-[![Security](https://img.shields.io/badge/Security-First-Enterprise-6B46C1?logo=shield&style=for-the-badge)](https://vercel.com/security)
 
-[![Build Status](https://img.shields.io/badge/Build-Passing-22C55E?logo=github-actions&style=for-the-badge)](https://github.com/mangeshraut712/MT-Immigration/actions)
-[![Performance](https://img.shields.io/badge/Performance-Tuned-22C55E?logo=lighthouse&style=for-the-badge)](https://web.dev/)
 [![License](https://img.shields.io/badge/License-MIT-3B82F6?logo=law&style=for-the-badge)](./LICENSE)
 
-**🏆 Enterprise-Grade Immigration Platform with AI Legal Intelligence**
 
 [🌐 Live Demo](https://mangeshraut712.github.io/MT-Immigration/en/) • [🌍 GitHub Pages](https://mangeshraut712.github.io/MT-Immigration/) • [🛠️ API Reference](https://mangeshraut712.github.io/MT-Immigration/openapi.json/)
 
 ---
 
 </div>
+
+Choose a language and explore the consultation planner with sample information. The demonstration does not send a request to a law firm.
+
+[Page implementation](src) · [Browser journeys](e2e) · [Automated checks](tests)
 
 ## Screenshots
 
@@ -905,5 +905,5 @@ Attorney advertising. Prior results do not guarantee a similar outcome.
 ---
 
 <div align="center">
-  <a href="#-mt-immigration-law-firm"><strong>⬆️ Go to Top</strong></a>
+  <a href="#mt-immigration--website-concept"><strong>⬆️ Go to Top</strong></a>
 </div>
