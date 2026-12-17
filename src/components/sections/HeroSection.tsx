@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -25,7 +25,11 @@ type Service = {
 
 type Topic = { id: string; service: string; text: string };
 
+const subscribeToMount = () => () => {};
+
 function ConsultationPlanner() {
+  // The exported HTML appears before React can update the topic list.
+  const ready = useSyncExternalStore(subscribeToMount, () => true, () => false);
   const labels = plannerCopy[getRuntimeUiLocale(useLocale())];
   const t = useTranslations("services");
   const services = t.raw("items") as Service[];
@@ -89,6 +93,7 @@ function ConsultationPlanner() {
     <section
       className={styles.planner}
       aria-labelledby="planner-heading"
+      aria-busy={!ready}
       id="planner"
     >
       <h2 id="planner-heading" className="font-serif">
@@ -98,6 +103,7 @@ function ConsultationPlanner() {
       <div className={styles.select}>
         <select
           aria-label={t("title")}
+          disabled={!ready}
           value={service.id}
           onChange={(event) => {
             setServiceId(event.target.value);
@@ -115,6 +121,7 @@ function ConsultationPlanner() {
       <div className={styles.views} role="group" aria-label={t("details")}>
         <button
           type="button"
+          disabled={!ready}
           onClick={() => setView("features")}
           aria-pressed={view === "features"}
         >
@@ -122,6 +129,7 @@ function ConsultationPlanner() {
         </button>
         <button
           type="button"
+          disabled={!ready}
           onClick={() => setView("requirements")}
           aria-pressed={view === "requirements"}
         >
@@ -133,6 +141,7 @@ function ConsultationPlanner() {
           <label key={topic.id}>
             <input
               type="checkbox"
+              disabled={!ready}
               checked={selected.some((item) => item.id === topic.id)}
               onChange={(event) => toggle(topic, event.target.checked)}
             />

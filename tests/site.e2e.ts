@@ -73,7 +73,7 @@ test('service details open and consultation closes dialog, FAQ expands and viewp
   await browser.locator('#services [aria-haspopup="dialog"]').first().tap();
   await expect(screen.getByRole('dialog')).toBeVisible();
   await expect(screen.getByRole('heading', 'What We Handle')).toBeVisible();
-  await screen.getByRole('link', 'Book Consultation', { exact: true }).tap();
+  await browser.locator('[role="dialog"]').getByRole('link', 'Preview intake form', { exact: true }).tap();
   await expect(screen.getByRole('dialog')).toHaveCount(0);
   await expect(browser).toHaveURL(/#contact$/);
   await browser.locator('#faq').scrollIntoView();
