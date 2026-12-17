@@ -34,7 +34,6 @@ import { sanitizePublicHttpsUrl } from "@/lib/security";
 import { cn } from "@/lib/utils";
 import {
   fadeUpVariants,
-  slideLeftVariants,
   staggerContainerVariants,
   staggerItemVariants,
 } from "@/lib/animations";
@@ -296,7 +295,7 @@ export function InsightsPageClient({
     { key: "analysis", label: copy.filters.analysis },
   ] as const;
   const [feed, setFeed] = useState(initialFeed);
-  const [isRefreshing, setIsRefreshing] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(process.env.NEXT_PUBLIC_STATIC_PAGES !== "true");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeView, setActiveView] = useState<InsightsView>(
     insightViews.some((view) => view.key === initialView)
@@ -305,6 +304,8 @@ export function InsightsPageClient({
   );
 
   useEffect(() => {
+    // GitHub Pages serves the built-in feed without the server refresh route.
+    if (process.env.NEXT_PUBLIC_STATIC_PAGES === "true") return;
     let ignore = false;
     const controller = new AbortController();
     const timeout = window.setTimeout(
@@ -381,7 +382,7 @@ export function InsightsPageClient({
   const showAnalysis = showAll || activeView === "analysis";
 
   return (
-    <div className="bg-background">
+    <div className="bg-background min-w-0 max-w-full [overflow-wrap:anywhere]">
       {/* ─── Hero Section ─── */}
       <section className="relative overflow-hidden pt-24 sm:pt-28 bg-background">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(0,0,0,0.02),transparent_60%)]" />
@@ -393,7 +394,7 @@ export function InsightsPageClient({
             transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
             className="mx-auto max-w-4xl text-center"
           >
-            <div className="inline-flex items-center gap-3 mb-8">
+            <div className="inline-flex flex-wrap justify-center items-center gap-3 mb-8">
               <div className="px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground bg-card border-border rounded-full shadow-xs flex items-center gap-2">
                 <Newspaper className="h-4 w-4 text-muted-foreground" />
                 {copy.heroBadge}
@@ -509,7 +510,7 @@ export function InsightsPageClient({
       {showAll ? (
       <section className="pb-10 bg-background pt-10 border-t border-border">
         <div className="container-wide">
-          <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr] xl:items-start">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_0.85fr] xl:items-start">
             <div className="space-y-6">
               {/* Featured story */}
               <motion.article
@@ -700,7 +701,7 @@ export function InsightsPageClient({
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid gap-6 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-6 lg:grid-cols-3"
           >
             {feed.caseStudies.map((story) => (
               <CaseStudyCard
@@ -718,7 +719,7 @@ export function InsightsPageClient({
       <section id="news" className="py-12 bg-background">
         <div className="container-wide">
           <motion.div
-            variants={slideLeftVariants}
+            variants={fadeUpVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
@@ -749,7 +750,7 @@ export function InsightsPageClient({
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid gap-6 lg:grid-cols-2"
+            className="grid grid-cols-1 gap-6 lg:grid-cols-2"
           >
             {feed.news.map((story) => (
               <NewsCard
@@ -770,7 +771,7 @@ export function InsightsPageClient({
       >
         <div className="container-wide">
           <motion.div
-            variants={slideLeftVariants}
+            variants={fadeUpVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}

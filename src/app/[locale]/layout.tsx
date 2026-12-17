@@ -109,7 +109,7 @@ export default async function LocaleLayout({
                                 {translationNotice}
                             </div>
                         ) : null}
-                        <main id="main-content" tabIndex={-1} className="min-h-screen">
+                        <main id="main-content" tabIndex={-1} className="min-h-screen w-full min-w-0">
                             <ErrorBoundary>{children}</ErrorBoundary>
                         </main>
                         <Footer locale={locale} />
