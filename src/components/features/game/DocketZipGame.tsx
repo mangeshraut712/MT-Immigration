@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   RotateCcw,
@@ -294,7 +294,15 @@ function isAdjacent(model: PuzzleModel, fromIndex: number, toIndex: number) {
   return model.adjacency[fromIndex].includes(toIndex);
 }
 
+// Pick the visitor's local day after hydration, never the static build date.
+const subscribeToMount = () => () => {};
+
 export function DocketZipGame() {
+  const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
+  return mounted ? <LocalDocket /> : <div aria-busy="true" className="min-h-96" />;
+}
+
+function LocalDocket() {
   const todayPuzzleIndex = useMemo(() => getTodayPuzzleIndex(), []);
   const challengeOrder = useMemo(
     () => [
