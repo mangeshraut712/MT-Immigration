@@ -29,6 +29,8 @@ const primaryNavItems = [
   { name: "FAQ", href: "/#faq" },
 ] as const;
 
+const staticPages = process.env.NEXT_PUBLIC_STATIC_PAGES === "true";
+
 const utilityItems: ReadonlyArray<{
   icon: typeof MapPin;
   text: string;
@@ -176,29 +178,35 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
             : "bg-background/75 backdrop-blur-xl",
         )}
       >
-        <div className="hidden border-b border-border/60 lg:block">
-          <div className="container-wide flex h-9 items-center justify-between gap-6 text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-700 dark:text-zinc-300">
-            <div className="flex min-w-0 items-center gap-6">
-              {utilityItems.slice(0, 2).map((item) => (
-                <div
-                  key={item.text}
-                  className="flex min-w-0 items-center gap-2 truncate"
-                >
-                  <item.icon className="h-3.5 w-3.5 shrink-0 text-zinc-600 dark:text-zinc-300" />
-                  <span className="truncate">{item.text}</span>
-                </div>
-              ))}
-            </div>
-
-            <a
-              href={firmConfig.contact.phoneHref}
-              className="flex items-center gap-2 whitespace-nowrap transition-colors hover:text-foreground"
-            >
-              <Phone className="h-3.5 w-3.5 text-zinc-600 dark:text-zinc-300" />
-              {firmConfig.contact.phoneDisplay}
-            </a>
+        {staticPages ? (
+          <div className="bg-emerald-950 py-1 text-center text-xs font-medium text-emerald-50">
+            {tCommon("portfolioDemo")}
           </div>
-        </div>
+        ) : (
+          <div className="hidden border-b border-border/60 lg:block">
+            <div className="container-wide flex h-9 items-center justify-between gap-6 text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-700 dark:text-zinc-300">
+              <div className="flex min-w-0 items-center gap-6">
+                {utilityItems.slice(0, 2).map((item) => (
+                  <div
+                    key={item.text}
+                    className="flex min-w-0 items-center gap-2 truncate"
+                  >
+                    <item.icon className="h-3.5 w-3.5 shrink-0 text-zinc-600 dark:text-zinc-300" />
+                    <span className="truncate">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+
+              <a
+                href={firmConfig.contact.phoneHref}
+                className="flex items-center gap-2 whitespace-nowrap transition-colors hover:text-foreground"
+              >
+                <Phone className="h-3.5 w-3.5 text-zinc-600 dark:text-zinc-300" />
+                {firmConfig.contact.phoneDisplay}
+              </a>
+            </div>
+          </div>
+        )}
 
         <div className="container-wide">
           <div className="flex h-18 items-center justify-between gap-5">
@@ -246,7 +254,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
                 size="sm"
                 className="h-10 rounded-full bg-foreground px-6 font-semibold text-background shadow-lg transition-all hover:opacity-92 hover:shadow-xl"
               >
-                <Link href={consultationHref}>{tCommon("bookConsultation")}</Link>
+                <Link href={consultationHref}>{tCommon(staticPages ? "previewForm" : "bookConsultation")}</Link>
               </Button>
             </div>
 
@@ -304,7 +312,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
               className="overflow-hidden border-t border-border/70 bg-background/96 backdrop-blur-xl lg:hidden"
             >
               <div className="container-wide space-y-6 py-6">
-                <div className="surface-muted space-y-3 p-5">
+                {!staticPages && <div className="surface-muted space-y-3 p-5">
                   {utilityItems.map((item) =>
                     item.href ? (
                       <a
@@ -325,7 +333,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
                       </div>
                     ),
                   )}
-                </div>
+                </div>}
 
                 <div className="space-y-2">
                   {primaryNavItems.map((item, index) => {
@@ -368,7 +376,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
                     className="h-12 w-full rounded-2xl bg-foreground text-background hover:opacity-92"
                   >
                     <Link href={consultationHref} onClick={closeMenu}>
-                      {tCommon("bookConsultation")}
+                      {tCommon(staticPages ? "previewForm" : "bookConsultation")}
                     </Link>
                   </Button>
                 </div>

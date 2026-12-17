@@ -38,32 +38,34 @@ export default async function Footer({ locale }: { locale: string }) {
             <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
               {tFooter("tagline")}
             </p>
-            <div className="space-y-2">
-              <a
-                href={firmConfig.contact.emailHref}
-                className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                aria-label={tFooter("emailAria", {
-                  email: firmConfig.contact.email,
-                })}
-              >
-                <Mail size={14} />
-                {firmConfig.contact.email}
-              </a>
-              <a
-                href={firmConfig.contact.phoneHref}
-                className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                aria-label={tFooter("phoneAria", {
-                  phone: firmConfig.contact.phoneDisplay,
-                })}
-              >
-                <Phone size={14} />
-                {firmConfig.contact.phoneDisplay}
-              </a>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin size={14} />
-                {firmConfig.contact.city}
-              </p>
-            </div>
+            {process.env.NEXT_PUBLIC_STATIC_PAGES !== "true" && (
+              <div className="space-y-2">
+                <a
+                  href={firmConfig.contact.emailHref}
+                  className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  aria-label={tFooter("emailAria", {
+                    email: firmConfig.contact.email,
+                  })}
+                >
+                  <Mail size={14} />
+                  {firmConfig.contact.email}
+                </a>
+                <a
+                  href={firmConfig.contact.phoneHref}
+                  className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  aria-label={tFooter("phoneAria", {
+                    phone: firmConfig.contact.phoneDisplay,
+                  })}
+                >
+                  <Phone size={14} />
+                  {firmConfig.contact.phoneDisplay}
+                </a>
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin size={14} />
+                  {firmConfig.contact.city}
+                </p>
+              </div>
+            )}
           </div>
 
           {(["services", "company", "support", "legal"] as const).map((group) => (

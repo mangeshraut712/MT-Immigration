@@ -163,6 +163,7 @@ function ConsultationPlanner() {
 }
 
 export function HeroSection() {
+  const tCommon = useTranslations("common");
   const t = useTranslations("hero");
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
@@ -175,7 +176,7 @@ export function HeroSection() {
           <p className={styles.subtitle}>{t("subtitle")}</p>
           <div className={styles.actions}>
             <a href="#contact">
-              {t("cta")}
+              {process.env.NEXT_PUBLIC_STATIC_PAGES === "true" ? tCommon("previewForm") : t("cta")}
               <ArrowRight size={17} aria-hidden="true" />
             </a>
             <a href="#services">{t("ctaSecondary")}</a>

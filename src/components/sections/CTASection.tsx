@@ -8,6 +8,7 @@ import Link from "next/link";
 import { firmConfig } from "@/config/firm";
 
 export function CTASection() {
+  const tCommon = useTranslations("common");
   const tCta = useTranslations("cta");
   const shouldReduceMotion = useReducedMotion();
 
@@ -61,24 +62,26 @@ export function CTASection() {
             >
               <Link href="#contact" className="flex items-center">
                 <Calendar className="mr-2 h-5 w-5" />
-                {tCta("ctaPrimary")}
+                {process.env.NEXT_PUBLIC_STATIC_PAGES === "true" ? tCommon("previewForm") : tCta("ctaPrimary")}
                 <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="h-12 md:h-14 px-6 md:px-8 text-base md:text-lg rounded-full font-semibold border border-white/20 text-white bg-white/5 backdrop-blur-xs hover:bg-white hover:text-black transition-all hover:scale-[1.02] sm:hover:scale-105"
-            >
-              <a
-                href={firmConfig.contact.phoneHref}
-                className="flex items-center gap-2"
+            {process.env.NEXT_PUBLIC_STATIC_PAGES !== "true" && (
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-12 md:h-14 px-6 md:px-8 text-base md:text-lg rounded-full font-semibold border border-white/20 text-white bg-white/5 backdrop-blur-xs hover:bg-white hover:text-black transition-all hover:scale-[1.02] sm:hover:scale-105"
               >
-                <Phone size={18} />
-                {tCta("ctaSecondary")}
-              </a>
-            </Button>
+                <a
+                  href={firmConfig.contact.phoneHref}
+                  className="flex items-center gap-2"
+                >
+                  <Phone size={18} />
+                  {tCta("ctaSecondary")}
+                </a>
+              </Button>
+            )}
           </motion.div>
 
           {/* Features grid */}

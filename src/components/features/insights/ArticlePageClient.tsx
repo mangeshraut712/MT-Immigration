@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, BookOpen, Clock3, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { localizeHref } from "@/i18n/routing";
@@ -13,6 +13,7 @@ import type { InsightArticlePayload } from "@/content/legalInsights";
 export type ArticleData = InsightArticlePayload;
 
 export function ArticlePageClient({ data }: { data: ArticleData }) {
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const uiLocale = getRuntimeUiLocale(locale);
   const copy = runtimeUiCopy[uiLocale].article;
@@ -194,7 +195,7 @@ export function ArticlePageClient({ data }: { data: ArticleData }) {
                 className="mt-6 w-full rounded-full bg-background text-foreground hover:bg-background/90"
               >
                 <Link href={localizeHref(pathname, "/#contact")}>
-                  {copy.bookConsultation}
+                  {process.env.NEXT_PUBLIC_STATIC_PAGES === "true" ? tCommon("previewForm") : copy.bookConsultation}
                 </Link>
               </Button>
             </div>

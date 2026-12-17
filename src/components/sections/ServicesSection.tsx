@@ -57,6 +57,7 @@ type ServiceItem = {
 };
 
 export function ServicesSection() {
+  const tCommon = useTranslations("common");
   const pathname = usePathname();
   const tServices = useTranslations("services");
   const shouldReduceMotion = useReducedMotion();
@@ -223,7 +224,7 @@ export function ServicesSection() {
                   >
                     <DialogClose asChild>
                       <Link href={localizeHref(pathname, "/#contact")}>
-                        {tServices("bookConsultation")}
+                        {process.env.NEXT_PUBLIC_STATIC_PAGES === "true" ? tCommon("previewForm") : tServices("bookConsultation")}
                         <ArrowRight size={16} className="ml-2" />
                       </Link>
                     </DialogClose>

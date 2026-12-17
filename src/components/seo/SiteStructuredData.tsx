@@ -9,6 +9,8 @@ const [addressLocality = "New York", addressRegion = "NY"] =
   firmConfig.contact.city.split(",").map((value) => value.trim());
 
 export function SiteStructuredData() {
+  // A portfolio preview does not represent a legal practice.
+  if (process.env.NEXT_PUBLIC_STATIC_PAGES === "true") return null;
   const organizationId = new URL("#organization", siteUrl).toString();
   const websiteId = new URL("#website", siteUrl).toString();
   const legalServiceId = new URL("#legal-service", siteUrl).toString();

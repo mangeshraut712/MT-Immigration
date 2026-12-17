@@ -44,7 +44,8 @@ export function ContactSection() {
         undefined,
       ][index],
       icon: contactIcons[index],
-    }));
+    }))
+    .filter((item) => process.env.NEXT_PUBLIC_STATIC_PAGES !== "true" || !item.href);
   const feeOptions = tContact.raw("feeOptions") as FeeOption[];
 
   return (
