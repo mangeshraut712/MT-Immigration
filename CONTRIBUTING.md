@@ -119,3 +119,7 @@ Use the feature request template. Include:
 ## Questions?
 
 Feel free to open an issue with the question label or reach out to the maintainers.
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.
