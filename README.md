@@ -14,7 +14,7 @@ A multilingual service directory and consultation planner built with Next.js.
 [![License](https://img.shields.io/badge/License-MIT-3B82F6?logo=law&style=for-the-badge)](./LICENSE)
 
 
-[🌐 Live Demo](https://mangeshraut712.github.io/MT-Immigration/en/) • [🌍 GitHub Pages](https://mangeshraut712.github.io/MT-Immigration/) • [🛠️ API Reference](https://mangeshraut712.github.io/MT-Immigration/openapi.json/)
+[🌐 Live Demo](https://mangeshraut712.github.io/MT-Immigration/en/) • [🌍 GitHub Pages](https://mangeshraut712.github.io/MT-Immigration/) • [🛠️ API Reference](https://mangeshraut712.github.io/MT-Immigration/openapi.json)
 
 ---
 
@@ -441,7 +441,7 @@ We welcome contributions to enhance the M&T Immigration platform!
 ### Community
 - **📧 Email**: support@mt-immigration.com
 - **💬 Discord**: [Join our community](https://discord.gg/mt-immigration)
-- **📖 API Reference**: [OpenAPI JSON](https://mangeshraut712.github.io/MT-Immigration/openapi.json/)
+- **📖 API Reference**: [OpenAPI JSON](https://mangeshraut712.github.io/MT-Immigration/openapi.json)
 
 ---
 
