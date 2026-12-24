@@ -117,6 +117,10 @@ function getErrorId(field: IntakeField) {
   return `${field}-error`;
 }
 
+export function hasIntakeConfirmation(data: unknown): boolean {
+  return typeof data === "object" && data !== null && "success" in data && data.success === true;
+}
+
 export default function IntakeForm() {
   const locale = useLocale();
   const uiLocale = getRuntimeUiLocale(locale);
@@ -253,7 +257,7 @@ export default function IntakeForm() {
         confirmationSent?: boolean;
       } | null;
 
-      if (!response.ok) {
+      if (!response.ok || !hasIntakeConfirmation(data)) {
         const retryAfter = Number(response.headers.get("Retry-After") ?? "0");
         if (
           response.status === 429 &&
@@ -266,7 +270,7 @@ export default function IntakeForm() {
         const message =
           response.status === 404 && data === null
             ? copy.toasts.staticHostUnavailable
-            : data?.error || copy.toasts.submitError;
+            : typeof data?.error === "string" && data.error ? data.error : copy.toasts.submitError;
         setServerError(message);
         toast.error(message);
         return;

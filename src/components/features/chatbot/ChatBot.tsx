@@ -427,6 +427,7 @@ export function ChatBot() {
     setIsTyping(true);
     setChatError(null);
 
+    let rateLimitNotice: string | undefined;
     try {
       const controller = new AbortController();
       const timeout = window.setTimeout(
@@ -456,12 +457,13 @@ export function ChatBot() {
 
       if (!response.ok) {
         const retryAfter = response.headers.get("Retry-After");
-        const message = data?.error || copy.requestFailed;
-        throw new Error(
-          retryAfter
+        const message = typeof data?.error === "string" && data.error ? data.error : copy.requestFailed;
+        if (response.status === 429) {
+          rateLimitNotice = retryAfter
             ? `${message} ${copy.retryAfter.replace("{seconds}", retryAfter)}`
-            : message,
-        );
+            : message;
+        }
+        throw new Error(message);
       }
 
       if (!data) {
@@ -539,7 +541,7 @@ export function ChatBot() {
           `${copy.timeoutError} ${copy.aiUnavailable}`,
         );
       } else {
-        setChatError(copy.aiUnavailable);
+        setChatError(rateLimitNotice ?? copy.aiUnavailable);
       }
     } finally {
       setIsTyping(false);

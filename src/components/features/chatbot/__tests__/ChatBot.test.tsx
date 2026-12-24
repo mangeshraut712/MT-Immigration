@@ -48,3 +48,22 @@ describe('ChatBot composer', () => {
         expect(composer.value).toHaveLength(CHAT_MESSAGE_MAX_LENGTH);
     });
 });
+
+it('shows retry guidance for a rate-limited chat request', async () => {
+    const previousFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        headers: { get: () => '45' },
+        json: async () => ({ error: 'Please slow down.' }),
+    });
+    try {
+        const view = render(<ChatBot />);
+        const composer = openComposer();
+        fireEvent.change(composer, { target: { value: 'How do I book a consultation?' } });
+        fireEvent.keyDown(composer, { key: 'Enter' });
+        expect(await view.findByText(/Please slow down.*45 seconds/)).toBeVisible();
+    } finally {
+        global.fetch = previousFetch;
+    }
+});
