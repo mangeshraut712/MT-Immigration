@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import IntakeForm, {
   getStepErrors,
+  hasIntakeConfirmation,
 } from "@/components/features/intake/IntakeForm";
 import { runtimeUiCopy } from "@/i18n/runtime-ui";
 import {
@@ -83,4 +84,11 @@ describe("IntakeForm", () => {
     }
     expect(getStepErrors(1, { ...base, email: "john@example.com" }, copy).email).toBeUndefined();
   });
+});
+
+it("requires explicit intake confirmation before clearing the form", () => {
+  expect(hasIntakeConfirmation({ success: true })).toBe(true);
+  for (const data of [null, {}, { success: false }, { success: "true" }]) {
+    expect(hasIntakeConfirmation(data)).toBe(false);
+  }
 });
