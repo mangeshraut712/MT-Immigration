@@ -512,6 +512,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### 4. Knowledge Hub
 
 - Immigration-specific insights page at `/insights`
+- Category links use `?view=case-studies`, `?view=news`, or `?view=analysis`. Changing filters keeps the selected category in browser history. Missing or unknown views show all sections.
 - Live feed generation with web-backed source gathering when configured
 - Public-source snapshot fallback when live refresh is unavailable
 - Source-backed article pages instead of generic generated filler
