@@ -137,3 +137,17 @@ for (const locale of ["en", "ar"]) {
     await expect(menu).toBeVisible();
   });
 }
+
+test("Back to top restores keyboard navigation and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(sitePath("/en/"));
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  const back = page.getByRole("button", { name: "Back to top" });
+  await back.focus();
+  await back.press("Enter");
+  await expect(back).toBeHidden();
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});

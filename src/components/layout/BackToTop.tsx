@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { type MouseEvent, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,10 +25,14 @@ export function BackToTop() {
     getServerSnapshot,
   );
 
-  const scrollToTop = () => {
+  const scrollToTop = (event: MouseEvent<HTMLButtonElement>) => {
+    // The button disappears at the top. Give keyboard users a stable starting point.
+    if (event.detail === 0) {
+      document.getElementById("skip-to-content")?.focus({ preventScroll: true });
+    }
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: "auto",
     });
   };
 

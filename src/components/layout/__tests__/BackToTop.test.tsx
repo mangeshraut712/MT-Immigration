@@ -23,6 +23,13 @@ describe("BackToTop", () => {
     expect(screen.getByRole("button", { name: "Back to top" })).toBeInTheDocument();
   });
 
+  it("lets the document motion preference control the return to the top", () => {
+    setScrollY(700);
+    render(<BackToTop />);
+    fireEvent.click(screen.getByRole("button", { name: "Back to top" }));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
+  });
+
   it("stays hidden at the threshold and appears when the page scrolls past it", () => {
     setScrollY(500);
     render(<BackToTop />);
