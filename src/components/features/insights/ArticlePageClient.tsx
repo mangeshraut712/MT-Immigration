@@ -20,7 +20,20 @@ export function ArticlePageClient({ data }: { data: ArticleData }) {
   const pathname = usePathname();
   const [shareStatus, setShareStatus] = useState<string | null>(null);
 
+  const [sharing, setSharing] = useState(false);
+
   async function shareArticle() {
+    if (sharing) return;
+    setSharing(true);
+    setShareStatus(null);
+    try {
+      await shareOrCopy();
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function shareOrCopy() {
     const shareUrl = window.location.href;
     try {
       if (typeof navigator.share === "function") {
@@ -146,6 +159,7 @@ export function ArticlePageClient({ data }: { data: ArticleData }) {
                   variant="outline"
                   size="sm"
                   className="rounded-full"
+                  aria-disabled={sharing}
                   onClick={() => {
                     void shareArticle();
                   }}
