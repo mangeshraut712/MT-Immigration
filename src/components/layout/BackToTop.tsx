@@ -26,8 +26,9 @@ export function BackToTop() {
   );
 
   const scrollToTop = (event: MouseEvent<HTMLButtonElement>) => {
-    // The button disappears at the top. Give keyboard users a stable starting point.
-    if (event.detail === 0) {
+    // Click count also varies for assistive activation. Only skip focus for a known pointer.
+    const click = event.nativeEvent;
+    if (!("pointerType" in click && click.pointerType)) {
       document.getElementById("skip-to-content")?.focus({ preventScroll: true });
     }
     window.scrollTo({
