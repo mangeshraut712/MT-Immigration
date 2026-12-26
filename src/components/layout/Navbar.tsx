@@ -63,6 +63,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
   const normalizedPathname = stripLocalePrefix(pathname || "/");
   const [isOpen, setIsOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const historyDismissal = useRef(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const firstDesktopLink = useRef<HTMLAnchorElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -123,9 +124,17 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
       }
     };
 
+    // Same-page Back and Forward skip the menu link handlers.
+    historyDismissal.current = false;
+    const closeOnHistory = () => {
+      historyDismissal.current = true;
+      setIsOpen(false);
+    };
+    window.addEventListener("popstate", closeOnHistory);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      window.removeEventListener("popstate", closeOnHistory);
       window.removeEventListener("keydown", handleKeyDown);
       window.clearTimeout(focusTimer);
       desktop.removeEventListener("change", closeOnDesktop);
@@ -304,7 +313,14 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
           </div>
         </div>
 
-        <AnimatePresence>
+        <AnimatePresence
+          onExitComplete={() => {
+            // Fragment restoration can clear focus after the dialog cleanup.
+            if (historyDismissal.current && document.activeElement === document.body) {
+              menuButtonRef.current?.focus({ preventScroll: true });
+            }
+          }}
+        >
           {isOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
