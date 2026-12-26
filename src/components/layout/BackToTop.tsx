@@ -26,9 +26,11 @@ export function BackToTop() {
   );
 
   const scrollToTop = () => {
+    // The trigger disappears on scroll. Let :focus-visible handle the input modality.
+    document.getElementById("skip-to-content")?.focus({ preventScroll: true });
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: "auto",
     });
   };
 
