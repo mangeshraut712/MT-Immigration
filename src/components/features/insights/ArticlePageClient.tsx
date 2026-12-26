@@ -41,7 +41,13 @@ export function ArticlePageClient({ data }: { data: ArticleData }) {
         return;
       }
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
+      // A cancellation from another window has a different DOMException prototype.
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "name" in error &&
+        error.name === "AbortError"
+      ) {
         return;
       }
     }
