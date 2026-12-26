@@ -197,16 +197,19 @@ export default function IntakeForm() {
     }
 
     setDirection(1);
-    setStep((currentStep) => currentStep + 1);
+    // The outgoing step stays interactive during its exit animation. Repeated
+    // activations must target the same destination in either direction.
+    setStep(step + 1);
   }
 
   function prevStep() {
     setDirection(-1);
-    setStep((currentStep) => currentStep - 1);
+    setStep(step - 1);
   }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (step !== 3 || isSubmitting || retryAfterSeconds > 0) return;
 
     const stepErrors = getStepErrors(3, formData, copy);
     if (Object.keys(stepErrors).length > 0) {
@@ -727,6 +730,7 @@ export default function IntakeForm() {
                     <Checkbox
                       id="consent"
                       name="consent"
+                      disabled={isSubmitting}
                       checked={formData.consent}
                       onCheckedChange={(checked) =>
                         handleChange("consent", checked === true)
@@ -768,6 +772,7 @@ export default function IntakeForm() {
                     <Button
                       type="button"
                       variant="outline"
+                      disabled={isSubmitting}
                       onClick={prevStep}
                       size="lg"
                       className="h-12 flex-1 rounded-full font-semibold"

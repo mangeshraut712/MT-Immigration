@@ -505,6 +505,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### 3. Structured Intake Workflow
 
 - Multi-step intake form with client + server validation
+- Continue and Back move one step at a time, even on repeated key presses during a transition. The review stays locked while a request is pending.
 - Signed outbound webhook delivery
 - Optional confirmation emails through Resend
 - Local and shared rate limiting support
