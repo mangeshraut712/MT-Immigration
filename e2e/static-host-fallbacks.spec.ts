@@ -26,7 +26,7 @@ test("repeated Enter during intake transitions moves only one step", async ({ pa
   await expect(page.getByLabel("Full Name")).toHaveValue("Test Visitor");
 });
 
-async function advanceIntakeToReview(page: import("@playwright/test").Page) {
+async function fillIntakeCase(page: import("@playwright/test").Page) {
   await fillIntakeContact(page);
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -37,6 +37,30 @@ async function advanceIntakeToReview(page: import("@playwright/test").Page) {
   await page
     .getByLabel("Brief Summary")
     .fill("I need help understanding the next steps for my visitor visa.");
+}
+
+for (const first of ["Continue", "Back"] as const) {
+  test(`intake ignores the opposite button while leaving Case Details via ${first}`, async ({ page }) => {
+    await page.goto(sitePath("/en/#contact"));
+    await fillIntakeCase(page);
+    const second = first === "Continue" ? "Back" : "Continue";
+    const firstButton = page.getByRole("button", { name: first, exact: true });
+    const secondButton = page.getByRole("button", { name: second, exact: true });
+    await firstButton.focus();
+    await page.keyboard.press("Enter");
+    await secondButton.focus();
+    await page.keyboard.press("Enter");
+
+    if (first === "Continue") {
+      await expect(page.getByRole("heading", { name: "Review & Submit" })).toBeVisible();
+    } else {
+      await expect(page.getByLabel("Full Name")).toHaveValue("Test Visitor");
+    }
+  });
+}
+
+async function advanceIntakeToReview(page: import("@playwright/test").Page) {
+  await fillIntakeCase(page);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
     page.getByRole("heading", { name: "Review & Submit" }),

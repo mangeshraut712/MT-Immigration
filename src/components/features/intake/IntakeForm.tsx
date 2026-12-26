@@ -127,9 +127,8 @@ export default function IntakeForm() {
   const copy = runtimeUiCopy[uiLocale].intake;
   const steps = copy.steps;
   const pathname = usePathname();
-  const [step, setStep] = useState(1);
+  const [{ step, direction }, setNavigation] = useState({ step: 1, direction: 0 });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [direction, setDirection] = useState(0);
   const [errors, setErrors] = useState<IntakeErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
@@ -188,6 +187,14 @@ export default function IntakeForm() {
     setServerError(null);
   }
 
+  function moveStep(delta: 1 | -1) {
+    // AnimatePresence keeps the outgoing controls interactive during exit.
+    // Only the first action from the displayed step may start a transition.
+    setNavigation((current) =>
+      current.step === step ? { step: step + delta, direction: delta } : current,
+    );
+  }
+
   function nextStep() {
     const stepErrors = getStepErrors(step, formData, copy);
     if (Object.keys(stepErrors).length > 0) {
@@ -196,15 +203,11 @@ export default function IntakeForm() {
       return;
     }
 
-    setDirection(1);
-    // The outgoing step stays interactive during its exit animation. Repeated
-    // activations must target the same destination in either direction.
-    setStep(step + 1);
+    moveStep(1);
   }
 
   function prevStep() {
-    setDirection(-1);
-    setStep(step - 1);
+    moveStep(-1);
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -285,8 +288,7 @@ export default function IntakeForm() {
           : copy.toasts.successDefault,
       });
 
-      setStep(1);
-      setDirection(0);
+      setNavigation({ step: 1, direction: 0 });
       setErrors({});
       setServerError(null);
       setRetryAfterSeconds(0);
