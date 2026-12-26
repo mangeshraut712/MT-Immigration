@@ -78,3 +78,27 @@ test("an insight article exposes a working share control", async ({ page }) => {
   await page.getByRole("button", { name: "Share" }).click();
   await expect(page.getByRole("status")).toContainText(/copied|not available/i);
 });
+
+test("switching to desktop releases the mobile navigation scroll lock", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath("/en/"));
+  const body = page.locator("body");
+  const trigger = page.getByRole("button", { name: "Open navigation menu" });
+  const menu = page.locator("#mobile-menu");
+  await trigger.click();
+  await expect(body).toHaveCSS("overflow-y", "hidden");
+
+  await page.setViewportSize({ width: 900, height: 650 });
+  await expect(menu).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(body).not.toHaveCSS("overflow-y", "hidden");
+  await expect(menu).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Services", exact: true }),
+  ).toBeFocused();
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
