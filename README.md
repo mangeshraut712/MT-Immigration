@@ -505,7 +505,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### 3. Structured Intake Workflow
 
 - Multi-step intake form with client + server validation
-- The first valid Continue or Back action starts a transition. Further presses on the outgoing step are ignored. The review stays locked while a request is pending.
+- The first valid Continue or Back action starts a transition. Further presses on the outgoing step are ignored before validation, so going back never triggers new errors from the step being left. The review stays locked while a request is pending.
 - Signed outbound webhook delivery
 - Optional confirmation emails through Resend
 - Local and shared rate limiting support

@@ -26,6 +26,32 @@ test("repeated Enter during intake transitions moves only one step", async ({ pa
   await expect(page.getByLabel("Full Name")).toHaveValue("Test Visitor");
 });
 
+test("Continue on the departing case step cannot validate after Back", async ({ page }) => {
+  await page.goto(sitePath("/en/#contact"));
+  await fillIntakeContact(page);
+  const next = page.getByRole("button", { name: "Continue", exact: true });
+  await next.click();
+  await expect(page.getByLabel("Brief Summary")).toBeVisible();
+
+  // Activate both controls before the exit animation removes the old step.
+  await page.getByRole("button", { name: "Back", exact: true }).evaluate((back) => {
+    const forward = back.nextElementSibling as HTMLButtonElement;
+    (back as HTMLButtonElement).click();
+    forward.click();
+  });
+
+  await expect(page.getByLabel("Full Name")).toHaveValue("Test Visitor");
+  await expect(
+    page.getByText("Please complete the required fields before continuing."),
+  ).toHaveCount(0);
+  await next.click();
+  await expect(page.getByLabel("Brief Summary")).toBeVisible();
+  const error = page.getByText("Choose the matter you want help with.");
+  await expect(error).toHaveCount(0);
+  await next.click();
+  await expect(error).toBeVisible();
+});
+
 async function fillIntakeCase(page: import("@playwright/test").Page) {
   await fillIntakeContact(page);
   await page.getByRole("button", { name: "Continue" }).click();

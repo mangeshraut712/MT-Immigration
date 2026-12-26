@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
 import { Check, ChevronRight, ChevronLeft, Loader2 } from "lucide-react";
@@ -128,6 +128,7 @@ export default function IntakeForm() {
   const steps = copy.steps;
   const pathname = usePathname();
   const [{ step, direction }, setNavigation] = useState({ step: 1, direction: 0 });
+  const activeStep = useRef(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<IntakeErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -188,26 +189,21 @@ export default function IntakeForm() {
   }
 
   function moveStep(delta: 1 | -1) {
-    // AnimatePresence keeps the outgoing controls interactive during exit.
-    // Only the first action from the displayed step may start a transition.
-    setNavigation((current) =>
-      current.step === step ? { step: step + delta, direction: delta } : current,
-    );
-  }
+    // AnimatePresence keeps the old controls mounted during exit. Reject stale
+    // events before validation, including a second click before React renders.
+    if (activeStep.current !== step) return;
 
-  function nextStep() {
-    const stepErrors = getStepErrors(step, formData, copy);
-    if (Object.keys(stepErrors).length > 0) {
-      setErrors(stepErrors);
-      toast.error(copy.toasts.completeRequired);
-      return;
+    if (delta === 1) {
+      const stepErrors = getStepErrors(step, formData, copy);
+      if (Object.keys(stepErrors).length > 0) {
+        setErrors(stepErrors);
+        toast.error(copy.toasts.completeRequired);
+        return;
+      }
     }
 
-    moveStep(1);
-  }
-
-  function prevStep() {
-    moveStep(-1);
+    activeStep.current = step + delta;
+    setNavigation({ step: activeStep.current, direction: delta });
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -288,6 +284,7 @@ export default function IntakeForm() {
           : copy.toasts.successDefault,
       });
 
+      activeStep.current = 1;
       setNavigation({ step: 1, direction: 0 });
       setErrors({});
       setServerError(null);
@@ -521,7 +518,7 @@ export default function IntakeForm() {
                   <div className="pt-4">
                     <Button
                       type="button"
-                      onClick={nextStep}
+                      onClick={() => moveStep(1)}
                       size="lg"
                       className="h-12 w-full rounded-full font-semibold"
                     >
@@ -653,7 +650,7 @@ export default function IntakeForm() {
                     <Button
                       type="button"
                       variant="outline"
-                      onClick={prevStep}
+                      onClick={() => moveStep(-1)}
                       size="lg"
                       className="h-12 flex-1 rounded-full font-semibold"
                     >
@@ -661,7 +658,7 @@ export default function IntakeForm() {
                     </Button>
                     <Button
                       type="button"
-                      onClick={nextStep}
+                      onClick={() => moveStep(1)}
                       size="lg"
                       className="h-12 flex-1 rounded-full font-semibold"
                     >
@@ -775,7 +772,7 @@ export default function IntakeForm() {
                       type="button"
                       variant="outline"
                       disabled={isSubmitting}
-                      onClick={prevStep}
+                      onClick={() => moveStep(-1)}
                       size="lg"
                       className="h-12 flex-1 rounded-full font-semibold"
                     >
