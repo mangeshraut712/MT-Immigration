@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { ChatBot } from '../ChatBot';
 import { CHAT_MESSAGE_MAX_LENGTH } from '@/server/schemas/chat';
 
@@ -11,11 +11,11 @@ function openComposer() {
     return composer;
 }
 
-describe('ChatBot composer', () => {
-    beforeAll(() => {
-        window.HTMLElement.prototype.scrollIntoView = jest.fn();
-    });
+beforeAll(() => {
+    window.HTMLElement.prototype.scrollIntoView = jest.fn();
+});
 
+describe('ChatBot composer', () => {
     it('keeps the draft and dialog while an input method handles Enter or Escape', () => {
         render(<ChatBot />);
         const composer = openComposer();
@@ -49,12 +49,15 @@ describe('ChatBot composer', () => {
     });
 });
 
-it('shows retry guidance for a rate-limited chat request', async () => {
+it.each([
+    { retryAfter: '45', expected: 'Please slow down. Please wait about 45 seconds and try again.' },
+    { retryAfter: null, expected: 'Please slow down.' },
+])('shows retry guidance for a rate-limited chat request with Retry-After=$retryAfter', async ({ retryAfter, expected }) => {
     const previousFetch = global.fetch;
     global.fetch = jest.fn().mockResolvedValue({
         ok: false,
         status: 429,
-        headers: { get: () => '45' },
+        headers: { get: (name: string) => name.toLowerCase() === 'retry-after' ? retryAfter : null },
         json: async () => ({ error: 'Please slow down.' }),
     });
     try {
@@ -62,7 +65,10 @@ it('shows retry guidance for a rate-limited chat request', async () => {
         const composer = openComposer();
         fireEvent.change(composer, { target: { value: 'How do I book a consultation?' } });
         fireEvent.keyDown(composer, { key: 'Enter' });
-        expect(await view.findByText(/Please slow down.*45 seconds/)).toBeVisible();
+        // A fast response can render the status before the dialog finishes fading in.
+        await waitFor(() => {
+            expect(view.getByText(expected, { selector: '[role="status"]' })).toBeVisible();
+        });
     } finally {
         global.fetch = previousFetch;
     }
