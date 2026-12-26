@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+import { sitePath } from "./paths";
+
+for (const view of ["case-studies", "news", "analysis"]) {
+  test(`the home ${view} link selects only its Insights section`, async ({ page }) => {
+    await page.goto(sitePath("/en/"));
+    await page.locator(`#insights a[href*="view=${view}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`view=${view}`));
+    await expect(page.locator("#featured-story")).toHaveCount(0);
+    const section = view === "analysis" ? "blogs" : view;
+    await expect(page.locator("#case-studies, #news, #blogs")).toHaveCount(1);
+    await expect(page.locator(`#${section}`)).toBeVisible();
+  });
+}
+
+test("changing a filter keeps the URL and browser history in sync", async ({ page }) => {
+  await page.goto(sitePath("/en/insights/?view=unknown&from=home-insights#top"));
+  const all = page.getByRole("button", { name: "All", exact: true });
+  const news = page.getByRole("button", { name: "News", exact: true });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await news.click();
+  await expect(news).toHaveAttribute("aria-pressed", "true");
+  const url = new URL(page.url());
+  expect(url.searchParams.get("view")).toBe("news");
+  expect(url.searchParams.get("from")).toBe("home-insights");
+  expect(url.hash).toBe("#top");
+  await page.reload();
+  await expect(news).toHaveAttribute("aria-pressed", "true");
+  await all.click();
+  expect(new URL(page.url()).searchParams.has("view")).toBe(false);
+  await page.goBack();
+  await expect(news).toHaveAttribute("aria-pressed", "true");
+  await page.goForward();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+});
