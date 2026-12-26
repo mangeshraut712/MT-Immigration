@@ -171,7 +171,7 @@ export function LanguageSwitcher({
           role="menu"
           aria-label="Select Language"
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 z-50 mt-2 max-h-80 w-56 overflow-y-auto rounded-xl border border-border/70 bg-card py-1 shadow-lg"
+          className="absolute max-lg:start-0 lg:right-0 z-50 mt-2 max-h-80 w-56 overflow-y-auto rounded-xl border border-border/70 bg-card py-1 shadow-lg"
         >
           <div className="border-b border-border/70 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Select Language

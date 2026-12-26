@@ -64,7 +64,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const menuWasOpenRef = useRef(false);
+  const firstDesktopLink = useRef<HTMLAnchorElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [currentHash, setCurrentHash] = useState("");
   const { scrollY } = useScroll();
@@ -76,8 +76,15 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
 
     const previousOverflow = document.body.style.overflow;
     const menuButton = menuButtonRef.current;
+    const desktopLink = firstDesktopLink.current;
     document.body.style.overflow = "hidden";
-    menuWasOpenRef.current = true;
+    // Match the lg breakpoint that hides the mobile dialog.
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    closeOnDesktop();
 
     const focusable = () =>
       Array.from(
@@ -121,10 +128,9 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       window.clearTimeout(focusTimer);
-      if (menuWasOpenRef.current) {
-        menuButton?.focus();
-        menuWasOpenRef.current = false;
-      }
+      desktop.removeEventListener("change", closeOnDesktop);
+      const target = desktop.matches ? desktopLink : menuButton;
+      target?.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -172,7 +178,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
         animate={{ y: 0 }}
         transition={{ duration: 0.5 }}
         className={clsx(
-          "fixed left-0 right-0 top-0 z-50 transition-all duration-300",
+          "fixed left-0 right-0 top-0 z-50 transition-all duration-300 max-lg:flex max-lg:max-h-dvh max-lg:flex-col",
           isScrolled
             ? "border-b border-border/70 bg-background/90 shadow-[0_18px_40px_-30px_rgba(15,23,42,0.28)] backdrop-blur-2xl"
             : "bg-background/75 backdrop-blur-xl",
@@ -226,12 +232,13 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
             </Link>
 
             <div className="hidden items-center gap-1 rounded-full border border-border/70 bg-background/90 px-2 py-1.5 shadow-[0_16px_36px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:flex">
-              {primaryNavItems.map((item) => {
+              {primaryNavItems.map((item, index) => {
                 const isActive = isActiveNavItem(item.href);
 
                 return (
                   <Link
                     key={item.name}
+                    ref={index === 0 ? firstDesktopLink : undefined}
                     href={localizeHref(pathname, item.href)}
                     className={clsx(
                       "rounded-full px-4 py-2 text-sm font-medium transition-all",
@@ -309,7 +316,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
               role="dialog"
               aria-label="Mobile navigation"
               aria-modal="true"
-              className="overflow-hidden border-t border-border/70 bg-background/96 backdrop-blur-xl lg:hidden"
+              className="min-h-0 overflow-y-auto overscroll-contain border-t border-border/70 bg-background/96 backdrop-blur-xl lg:hidden"
             >
               <div className="container-wide space-y-6 py-6">
                 {!staticPages && <div className="surface-muted space-y-3 p-5">
