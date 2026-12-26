@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { ChatBot } from '../ChatBot';
 import { CHAT_MESSAGE_MAX_LENGTH } from '@/server/schemas/chat';
 
@@ -62,7 +62,10 @@ it('shows retry guidance for a rate-limited chat request', async () => {
         const composer = openComposer();
         fireEvent.change(composer, { target: { value: 'How do I book a consultation?' } });
         fireEvent.keyDown(composer, { key: 'Enter' });
-        expect(await view.findByText(/Please slow down.*45 seconds/)).toBeVisible();
+        // A fast response can render the status before the dialog finishes fading in.
+        await waitFor(() => {
+            expect(view.getByText(/Please slow down.*45 seconds/)).toBeVisible();
+        });
     } finally {
         global.fetch = previousFetch;
     }
