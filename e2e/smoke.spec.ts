@@ -146,8 +146,26 @@ test("Back to top restores keyboard navigation and respects reduced motion", asy
   await back.focus();
   await back.press("Enter");
   await expect(back).toBeHidden();
-  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).not.toHaveCSS("width", "1px");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("Back to top keeps the skip link unobtrusive for mouse users", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(sitePath("/en/"));
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  const back = page.getByRole("button", { name: "Back to top" });
+  await back.click();
+  await expect(back).toBeHidden();
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toHaveCSS("width", "1px");
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  await back.evaluate((button) => button.dispatchEvent(new PointerEvent("click", {
+    bubbles: true, pointerType: "mouse", detail: 1,
+  })));
+  await expect(skip).toBeFocused();
 });

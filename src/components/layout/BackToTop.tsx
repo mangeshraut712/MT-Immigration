@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,12 +25,9 @@ export function BackToTop() {
     getServerSnapshot,
   );
 
-  const scrollToTop = (event: MouseEvent<HTMLButtonElement>) => {
-    // Click count also varies for assistive activation. Only skip focus for a known pointer.
-    const click = event.nativeEvent;
-    if (!("pointerType" in click && click.pointerType)) {
-      document.getElementById("skip-to-content")?.focus({ preventScroll: true });
-    }
+  const scrollToTop = () => {
+    // The trigger disappears on scroll. Let :focus-visible handle the input modality.
+    document.getElementById("skip-to-content")?.focus({ preventScroll: true });
     window.scrollTo({
       top: 0,
       behavior: "auto",
