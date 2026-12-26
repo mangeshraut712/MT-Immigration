@@ -102,3 +102,38 @@ test("switching to desktop releases the mobile navigation scroll lock", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
+
+test("short mobile navigation scrolls while the page stays locked", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 300 });
+  await page.goto(sitePath("/en/"));
+  const trigger = page.getByRole("button", { name: "Open navigation menu" });
+  await trigger.click();
+  const menu = page.locator("#mobile-menu");
+  const links = menu.getByRole("link");
+  await expect(links.first()).toBeFocused();
+  await expect(menu).toBeInViewport({ ratio: 0.99 });
+  await menu.hover();
+  await page.mouse.wheel(0, 900);
+  await expect(links.last()).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator("body")).toHaveCSS("overflow-y", "hidden");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+for (const locale of ["en", "ar"]) {
+  test(`mobile language choices stay in reach in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(sitePath(`/${locale}/`));
+    await page.locator('[aria-controls="mobile-menu"]').click();
+    const menu = page.locator("#mobile-menu");
+    const trigger = menu.locator('[aria-haspopup="menu"]');
+    await trigger.click();
+    const options = menu.getByRole("menuitem");
+    await page.keyboard.press("End");
+    await expect(options.last()).toBeFocused();
+    await expect(options.last()).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(menu).toBeVisible();
+  });
+}

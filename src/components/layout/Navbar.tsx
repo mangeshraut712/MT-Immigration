@@ -178,7 +178,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
         animate={{ y: 0 }}
         transition={{ duration: 0.5 }}
         className={clsx(
-          "fixed left-0 right-0 top-0 z-50 transition-all duration-300",
+          "fixed left-0 right-0 top-0 z-50 transition-all duration-300 max-lg:flex max-lg:max-h-dvh max-lg:flex-col",
           isScrolled
             ? "border-b border-border/70 bg-background/90 shadow-[0_18px_40px_-30px_rgba(15,23,42,0.28)] backdrop-blur-2xl"
             : "bg-background/75 backdrop-blur-xl",
@@ -316,7 +316,7 @@ export default function Navbar({ locale = "en" }: { locale?: string }) {
               role="dialog"
               aria-label="Mobile navigation"
               aria-modal="true"
-              className="overflow-hidden border-t border-border/70 bg-background/96 backdrop-blur-xl lg:hidden"
+              className="min-h-0 overflow-y-auto overscroll-contain border-t border-border/70 bg-background/96 backdrop-blur-xl lg:hidden"
             >
               <div className="container-wide space-y-6 py-6">
                 {!staticPages && <div className="surface-muted space-y-3 p-5">
