@@ -15,6 +15,11 @@ for (const key of ["Enter", "Space"]) {
       name: new RegExp(`^Grid cell ${row + 1}, ${col + 1},`),
     });
 
+    for (const button of ["right", "middle"] as const) {
+      await next.click({ button });
+      await expect(first).toHaveAttribute("aria-pressed", "true");
+    }
+
     await first.dragTo(next);
     await expect(next).toHaveAttribute("aria-pressed", "true");
     await first.press(key);
