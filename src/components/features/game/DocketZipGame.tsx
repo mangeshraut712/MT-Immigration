@@ -678,7 +678,9 @@ function LocalDocket() {
   }
 
   function beginTrace(targetIndex: number, moveTimestamp: number, pointerId: number) {
-    if (tracePointer.current !== null) return;
+    if (tracePointer.current !== null && tracePointer.current !== pointerId) return;
+    // A fresh press from the same pointer supersedes a missed release.
+    tracePointer.current = null;
     suppressNextClickRef.current = null;
     if (isSolved) {
       return;
@@ -720,6 +722,14 @@ function LocalDocket() {
       handleCellClick(targetIndex, moveTimestamp);
     }
   }
+
+  useEffect(() => {
+    function resetTrace() {
+      tracePointer.current = null;
+    }
+    window.addEventListener("blur", resetTrace);
+    return () => window.removeEventListener("blur", resetTrace);
+  }, []);
 
   function endTrace(event: React.PointerEvent<HTMLDivElement>) {
     if (tracePointer.current !== event.pointerId) return;
@@ -920,9 +930,13 @@ function LocalDocket() {
                       if (event.button !== 0) return;
                       beginTrace(openCell.openIndex, event.timeStamp, event.pointerId);
                     }}
-                    onPointerEnter={(event) =>
-                      extendTrace(openCell.openIndex, event.timeStamp, event.pointerId)
-                    }
+                    onPointerEnter={(event) => {
+                      if (event.pointerType !== "touch" && (event.buttons & 1) === 0) {
+                        if (tracePointer.current === event.pointerId) tracePointer.current = null;
+                        return;
+                      }
+                      extendTrace(openCell.openIndex, event.timeStamp, event.pointerId);
+                    }}
                     className={cn(
                       "relative aspect-square rounded-2xl border border-border bg-card text-left transition-all",
                       active

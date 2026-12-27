@@ -41,6 +41,25 @@ for (const key of ["Enter", "Space"]) {
     await expect(next).toHaveAttribute("aria-pressed", "true");
     await first.press(key);
 
+    // Losing window focus releases ownership even if the next finger has a new ID.
+    await first.dispatchEvent("pointerdown", owner);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await next.dispatchEvent("pointerdown", touch);
+    await next.dispatchEvent("pointerup", touch);
+    await expect(next).toHaveAttribute("aria-pressed", "true");
+    await first.press(key);
+
+    // A lost mouse release must not turn hover into a move or block a new press.
+    const mouse = { pointerType: "mouse", pointerId: 31, button: 0, buttons: 1 };
+    await first.dispatchEvent("pointerdown", mouse);
+    await next.dispatchEvent("pointerover", { ...mouse, buttons: 0 });
+    await expect(next).toHaveAttribute("aria-pressed", "false");
+    await first.dispatchEvent("pointerdown", mouse);
+    await next.dispatchEvent("pointerdown", mouse);
+    await next.dispatchEvent("pointerup", { ...mouse, buttons: 0 });
+    await expect(next).toHaveAttribute("aria-pressed", "true");
+    await first.press(key);
+
     await first.dragTo(next);
     await expect(next).toHaveAttribute("aria-pressed", "true");
     await first.press(key);
