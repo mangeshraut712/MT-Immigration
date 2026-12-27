@@ -915,7 +915,7 @@ function LocalDocket() {
                       handleCellClick(openCell.openIndex, event.timeStamp);
                     }}
                     onPointerDown={(event) => {
-                      if (event.button !== 0 || !event.isPrimary) return;
+                      if (event.button !== 0) return;
                       beginTrace(openCell.openIndex, event.timeStamp);
                     }}
                     onPointerEnter={(event) =>

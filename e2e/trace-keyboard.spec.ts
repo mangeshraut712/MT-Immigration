@@ -20,6 +20,15 @@ for (const key of ["Enter", "Space"]) {
       await expect(first).toHaveAttribute("aria-pressed", "true");
     }
 
+    // A finger resting outside the board makes the next touch non-primary.
+    // It can still start a move even if the browser sends no click.
+    const touch = { pointerType: "touch", pointerId: 7, isPrimary: false, button: 0 };
+    await next.dispatchEvent("pointerdown", touch);
+    await next.dispatchEvent("pointerup", touch);
+    await expect(next).toHaveAttribute("aria-pressed", "true");
+    await first.press(key);
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+
     await first.dragTo(next);
     await expect(next).toHaveAttribute("aria-pressed", "true");
     await first.press(key);
