@@ -53,8 +53,14 @@ test("clicking the language trigger again dismisses the menu and restores focus"
   await page.goto(sitePath("/en/"));
   const trigger = page.getByRole("button", { name: /Current language/ });
   await trigger.click();
-  await expect(page.locator('[role="menuitem"][aria-current="true"]')).toBeFocused();
-  await trigger.click();
+  const current = page.locator('[role="menuitem"][aria-current="true"]');
+  await expect(current).toBeFocused();
+  // Check the blur window before click. Chromium otherwise focuses the
+  // trigger on mouse down and can mask a WebKit reopen regression.
+  await trigger.hover();
+  await page.mouse.down();
+  await expect(current).toBeFocused();
+  await page.mouse.up();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(trigger).toBeFocused();
