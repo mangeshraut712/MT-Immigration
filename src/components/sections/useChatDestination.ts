@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+export function useChatDestination() {
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const container = section?.parentElement;
+    if (!section || !container) return;
+
+    // Both a route change and the chat's same-page link can arrive before
+    // earlier sections have replaced their loading placeholders.
+    let stopWaiting = () => {};
+    const requestReveal = () => {
+      stopWaiting();
+      if (window.location.hash !== `#${section.id}`) return;
+      const controller = new AbortController();
+      const { signal } = controller;
+      // Keep the target in view if images or fonts resize earlier content.
+      // Once the reader moves on, never scroll or focus on their behalf.
+      const layout = new ResizeObserver(() => {
+        if (document.activeElement !== section || window.location.hash !== `#${section.id}`) {
+          stopWaiting();
+          return;
+        }
+        const { top, bottom } = section.getBoundingClientRect();
+        if (top >= window.innerHeight || bottom <= 0) {
+          section.scrollIntoView({ behavior: "instant", block: "start" });
+        }
+      });
+      const reveal = () => {
+        const pending = container.querySelector("[data-deferred-section]");
+        if (pending && (pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        observer.disconnect();
+        if (window.location.hash !== `#${section.id}`) return stopWaiting();
+        section.focus({ preventScroll: true });
+        section.scrollIntoView({ behavior: "instant", block: "start" });
+        layout.observe(container);
+        section.addEventListener("blur", stopWaiting, { signal, once: true });
+      };
+      const observer = new MutationObserver(reveal);
+      stopWaiting = () => {
+        layout.disconnect();
+        observer.disconnect();
+        controller.abort();
+      };
+      window.addEventListener("keydown", (event) => {
+        if (event.repeat && event.key === "Enter") return;
+        stopWaiting();
+      }, { signal });
+      for (const event of ["pointerdown", "wheel", "touchstart", "popstate"]) {
+        window.addEventListener(event, stopWaiting, { signal, passive: true });
+      }
+      observer.observe(container, { childList: true });
+      reveal();
+    };
+
+    section.addEventListener("chat:reveal", requestReveal);
+    requestReveal();
+    return () => {
+      section.removeEventListener("chat:reveal", requestReveal);
+      stopWaiting();
+    };
+  }, []);
+  return sectionRef;
+}

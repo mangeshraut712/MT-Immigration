@@ -1,5 +1,7 @@
 "use client";
 
+import { useChatDestination } from "./useChatDestination";
+
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -29,6 +31,7 @@ type PricingItem = {
 };
 
 export function PricingSection() {
+  const sectionRef = useChatDestination();
   const pathname = usePathname();
   const tPricing = useTranslations("pricing");
   const pricingData = tPricing.raw("items") as PricingItem[];
@@ -36,6 +39,8 @@ export function PricingSection() {
 
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       id="pricing"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >

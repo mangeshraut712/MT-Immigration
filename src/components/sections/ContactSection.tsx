@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useChatDestination } from "./useChatDestination";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import IntakeForm from "@/components/features/intake/IntakeForm";
@@ -47,52 +47,7 @@ export function ContactSection() {
       icon: contactIcons[index],
     }))
     .filter((item) => process.env.NEXT_PUBLIC_STATIC_PAGES !== "true" || !item.href);
-  const sectionRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const section = sectionRef.current;
-    const container = section?.parentElement;
-    if (!section || !container) return;
-
-    // Both a route change and the chat's same-page link can arrive before
-    // earlier sections have replaced their loading placeholders.
-    let stopWaiting = () => {};
-    const requestReveal = () => {
-      stopWaiting();
-      if (window.location.hash !== "#contact") return;
-      const controller = new AbortController();
-      const { signal } = controller;
-      const reveal = () => {
-        const pending = container.querySelector("[data-deferred-section]");
-        if (pending && (pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-        stopWaiting();
-        if (window.location.hash !== "#contact") return;
-        section.focus({ preventScroll: true });
-        section.scrollIntoView({ behavior: "instant", block: "start" });
-      };
-      const observer = new MutationObserver(reveal);
-      stopWaiting = () => {
-        observer.disconnect();
-        controller.abort();
-      };
-      window.addEventListener("keydown", (event) => {
-        if (event.repeat && event.key === "Enter") return;
-        stopWaiting();
-      }, { signal });
-      for (const event of ["pointerdown", "wheel", "touchstart", "popstate"]) {
-        window.addEventListener(event, stopWaiting, { signal, passive: true });
-      }
-      observer.observe(container, { childList: true });
-      reveal();
-    };
-
-    section.addEventListener("contact:reveal", requestReveal);
-    requestReveal();
-    return () => {
-      section.removeEventListener("contact:reveal", requestReveal);
-      stopWaiting();
-    };
-  }, []);
-
+  const sectionRef = useChatDestination();
   const feeOptions = tContact.raw("feeOptions") as FeeOption[];
 
   return (

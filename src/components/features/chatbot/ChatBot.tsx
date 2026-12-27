@@ -308,11 +308,12 @@ export function ChatBot() {
     lastFocusedElementRef.current = null;
     closeChat();
     // On the home page the section is already mounted, so its mount effect won't run.
-    const contact = href === "/#contact" ? document.getElementById("contact") : null;
-    if (contact) {
+    const id = href?.match(/^\/#(contact|services|pricing)$/)?.[1];
+    const destination = id && document.getElementById(id);
+    if (destination) {
       event.preventDefault();
-      window.location.hash = "contact";
-      contact.dispatchEvent(new Event("contact:reveal"));
+      window.location.hash = destination.id;
+      destination.dispatchEvent(new Event("chat:reveal"));
     }
   }
 

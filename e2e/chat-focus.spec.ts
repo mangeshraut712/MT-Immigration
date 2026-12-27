@@ -103,3 +103,41 @@ test("holding Enter waits for the preceding home section to settle", async ({ pa
   await expect(contact).toBeFocused();
   await expect(contact).toBeInViewport();
 });
+
+for (const [id, question] of [
+  ["services", "What services do you offer?"],
+  ["pricing", "How much is a consultation?"],
+]) {
+  for (const path of ["/en/", "/en/insights/"]) {
+    test(`chat hands keyboard focus to ${id} from ${path}`, async ({ page }) => {
+      await page.goto(sitePath(path));
+      await page.keyboard.press("Tab");
+      await page.getByRole("button", { name: "Open chat" }).press("Enter");
+      const dialog = page.locator("#mt-chat-dialog");
+      await dialog.getByRole("button", { name: question, exact: true }).press("Enter");
+      await dialog.locator(`a[href$="#${id}"]`).last().press("Enter");
+      const section = page.locator(`#${id}`);
+      await expect(section).toBeFocused();
+      await expect(section).toBeInViewport();
+    });
+  }
+}
+
+test("late layout changes keep the chat destination visible until user input", async ({ page }) => {
+  await page.goto(sitePath("/en/"));
+  await page.keyboard.press("Tab");
+  const contact = page.locator("#contact");
+  await expect(contact).toBeAttached();
+  await page.getByRole("button", { name: "Open chat" }).press("Enter");
+  await page.locator('#mt-chat-dialog a[href$="#contact"]').last().press("Enter");
+  await expect(contact).toBeFocused();
+  await contact.evaluate((section) => {
+    document.documentElement.style.overflowAnchor = "none";
+    const spacer = document.createElement("div");
+    spacer.style.height = "200vh";
+    section.before(spacer);
+  });
+  await expect(contact).toBeInViewport();
+  await page.keyboard.press("Home");
+  await expect(contact).not.toBeInViewport();
+});
