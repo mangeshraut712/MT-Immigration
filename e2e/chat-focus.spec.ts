@@ -144,3 +144,26 @@ test("late layout changes keep the chat destination visible until user input", a
   await page.keyboard.press("Home");
   await expect(contact).not.toBeInViewport();
 });
+
+test("initial fragment reveal leaves an already focused service card alone", async ({ page }) => {
+  let resume!: () => void;
+  const ready = new Promise<void>((resolve) => { resume = resolve; });
+  await page.route("**/*.js*", async (route) => {
+    if (route.request().resourceType() === "script") await ready;
+    await route.continue();
+  });
+  await page.goto(sitePath("/en/#services"), { waitUntil: "commit" });
+  const card = page.locator('#services button[aria-haspopup="dialog"]').first();
+  try {
+    await expect(card).toBeVisible();
+    await card.focus();
+    await expect(card).toBeFocused();
+  } finally {
+    resume();
+  }
+  await page.waitForLoadState("load");
+  await expect(page.locator("#contact h2")).toBeAttached();
+  await expect(card).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

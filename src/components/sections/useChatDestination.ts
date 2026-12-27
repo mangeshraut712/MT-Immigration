@@ -35,6 +35,8 @@ export function useChatDestination() {
         if (pending && (pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
         observer.disconnect();
         if (window.location.hash !== `#${section.id}`) return stopWaiting();
+        // A reader may have reached a control before hydration or while loading.
+        if (section.contains(document.activeElement)) return stopWaiting();
         // A permanent tabindex lets fragment history steal focus from the mobile menu.
         section.tabIndex = -1;
         section.addEventListener("blur", releaseFocusTarget, { once: true });
