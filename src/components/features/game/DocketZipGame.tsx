@@ -678,6 +678,7 @@ function LocalDocket() {
   }
 
   function beginTrace(targetIndex: number, moveTimestamp: number) {
+    suppressNextClickRef.current = null;
     if (isSolved) {
       return;
     }
@@ -903,8 +904,11 @@ function LocalDocket() {
                     key={key}
                     type="button"
                     onClick={(event) => {
-                      if (suppressNextClickRef.current === openCell.openIndex) {
-                        suppressNextClickRef.current = null;
+                      // A drag can end on another cell without clicking its origin.
+                      // Keyboard and assistive activations have no preceding pointer press.
+                      const pressedCell = suppressNextClickRef.current;
+                      suppressNextClickRef.current = null;
+                      if (event.detail > 0 && pressedCell === openCell.openIndex) {
                         return;
                       }
 

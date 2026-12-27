@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+import { docketZipPuzzles } from "../src/content/docketZipPuzzles";
+import { sitePath } from "./paths";
+
+for (const key of ["Enter", "Space"]) {
+  test(`a drag can be reversed with one ${key} activation`, async ({ page }) => {
+    await page.goto(sitePath("/en/brief-break/"));
+    const first = page.getByRole("button", { name: /^Fact 1,/ });
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    const title = await page.getByRole("heading", { level: 2 }).first().innerText();
+    const puzzle = docketZipPuzzles.find((entry) => entry.title === title.trim());
+    if (!puzzle) throw new Error(`Unknown puzzle: ${title}`);
+    const { row, col } = puzzle.solution[1];
+    const next = page.getByRole("button", {
+      name: new RegExp(`^Grid cell ${row + 1}, ${col + 1},`),
+    });
+
+    await first.dragTo(next);
+    await expect(next).toHaveAttribute("aria-pressed", "true");
+    await first.press(key);
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+
+    // A pointer press already handles the move before its click arrives.
+    await next.click();
+    await expect(next).toHaveAttribute("aria-pressed", "true");
+    await first.click();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+  });
+}
