@@ -30,3 +30,36 @@ test("chat wraps focus around enabled controls and returns to the launcher", asy
   await expect(dialog).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
+
+test("chat reveals an external opener but leaves contact navigation alone", async ({ page }) => {
+  await page.goto(sitePath("/en/insights/"));
+  await page.keyboard.press("Tab");
+  const opener = page.getByRole("button", { name: "Open chat" });
+  await expect(opener).toBeVisible({ timeout: 15000 });
+  const source = page.locator("main a[href]:visible").first();
+  const composer = page.locator("#chat-composer");
+  await source.focus();
+  await page.evaluate(() => window.dispatchEvent(new Event("open-chat")));
+  await expect(composer).toBeFocused();
+  await expect(opener).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect(source).not.toBeInViewport();
+  await composer.press("Escape");
+  await expect(source).toBeFocused();
+  await expect(source).toBeInViewport();
+
+  await opener.press("Enter");
+  await expect(composer).toBeFocused();
+  await expect(opener).toHaveCount(0);
+  await page.evaluate(() => {
+    document.addEventListener("focusin", ({ target }) => {
+      if (target instanceof Element && target.matches('[aria-controls="mt-chat-dialog"]')) {
+        document.body.dataset.launcherFocused = "true";
+      }
+    });
+  });
+  await page.locator('#mt-chat-dialog a[href$="#contact"]').last().press("Enter");
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(composer).toHaveCount(0);
+  await expect(page.locator("body")).not.toHaveAttribute("data-launcher-focused", "true");
+});

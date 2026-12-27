@@ -282,7 +282,7 @@ export function ChatBot() {
           previous.isConnected && previous !== document.body && !dialogRef.current?.contains(previous)
             ? previous
             : triggerButtonRef.current;
-        target?.focus({ preventScroll: true });
+        target?.focus();
         lastFocusedElementRef.current = null;
       }
       return;
@@ -301,6 +301,12 @@ export function ChatBot() {
     setIsOpen(false);
     setIsDictating(false);
     setDictationStatus(null);
+  }
+
+  function closeForNavigation() {
+    // Let the destination take focus instead of returning to the chat launcher.
+    lastFocusedElementRef.current = null;
+    closeChat();
   }
 
   function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -769,7 +775,7 @@ export function ChatBot() {
                           >
                             <Link
                               href={localizeHref(pathname, message.action.link)}
-                              onClick={closeChat}
+                              onNavigate={closeForNavigation}
                             >
                               {message.action.label}{" "}
                               <ExternalLink size={10} className="ml-2 opacity-70" />
@@ -939,7 +945,7 @@ export function ChatBot() {
               <div className="mt-2 text-center">
                 <Link
                   href={localizeHref(pathname, "/#contact")}
-                  onClick={closeChat}
+                  onNavigate={closeForNavigation}
                   className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {copy.requestReview}{" "}
