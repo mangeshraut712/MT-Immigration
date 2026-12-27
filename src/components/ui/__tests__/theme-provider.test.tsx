@@ -23,7 +23,7 @@ afterEach(() => {
 
 it.each(["blocked", "invalid"])("uses the system theme when storage is %s", mode => {
   if (mode === "blocked") {
-    jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    jest.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("Storage unavailable", "SecurityError");
     });
   } else {
