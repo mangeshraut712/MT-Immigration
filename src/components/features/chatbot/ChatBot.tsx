@@ -312,8 +312,7 @@ export function ChatBot() {
     if (contact) {
       event.preventDefault();
       window.location.hash = "contact";
-      contact.focus({ preventScroll: true });
-      contact.scrollIntoView({ block: "start" });
+      contact.dispatchEvent(new Event("contact:reveal"));
     }
   }
 

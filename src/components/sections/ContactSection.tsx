@@ -51,31 +51,46 @@ export function ContactSection() {
   useEffect(() => {
     const section = sectionRef.current;
     const container = section?.parentElement;
-    if (!section || !container || window.location.hash !== "#contact") return;
+    if (!section || !container) return;
 
-    // The router can visit the fragment before this client-only section exists.
-    // Wait for earlier sections to replace their short loading placeholders.
-    const controller = new AbortController();
-    const observer = new MutationObserver(reveal);
-    const cancel = () => {
-      observer.disconnect();
-      controller.abort();
-    };
-    function reveal() {
-      if (!section || !container || controller.signal.aborted) return;
-      const pending = container.querySelector("[data-deferred-section]");
-      if (pending && pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING) return;
-      cancel();
+    // Both a route change and the chat's same-page link can arrive before
+    // earlier sections have replaced their loading placeholders.
+    let stopWaiting = () => {};
+    const requestReveal = () => {
+      stopWaiting();
       if (window.location.hash !== "#contact") return;
-      section.focus({ preventScroll: true });
-      section.scrollIntoView({ behavior: "instant", block: "start" });
-    }
-    for (const event of ["keydown", "pointerdown", "wheel", "touchstart", "popstate"]) {
-      window.addEventListener(event, cancel, { signal: controller.signal, passive: true });
-    }
-    observer.observe(container, { childList: true });
-    reveal();
-    return cancel;
+      const controller = new AbortController();
+      const { signal } = controller;
+      const reveal = () => {
+        const pending = container.querySelector("[data-deferred-section]");
+        if (pending && (pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        stopWaiting();
+        if (window.location.hash !== "#contact") return;
+        section.focus({ preventScroll: true });
+        section.scrollIntoView({ behavior: "instant", block: "start" });
+      };
+      const observer = new MutationObserver(reveal);
+      stopWaiting = () => {
+        observer.disconnect();
+        controller.abort();
+      };
+      window.addEventListener("keydown", (event) => {
+        if (event.repeat && event.key === "Enter") return;
+        stopWaiting();
+      }, { signal });
+      for (const event of ["pointerdown", "wheel", "touchstart", "popstate"]) {
+        window.addEventListener(event, stopWaiting, { signal, passive: true });
+      }
+      observer.observe(container, { childList: true });
+      reveal();
+    };
+
+    section.addEventListener("contact:reveal", requestReveal);
+    requestReveal();
+    return () => {
+      section.removeEventListener("contact:reveal", requestReveal);
+      stopWaiting();
+    };
   }, []);
 
   const feeOptions = tContact.raw("feeOptions") as FeeOption[];

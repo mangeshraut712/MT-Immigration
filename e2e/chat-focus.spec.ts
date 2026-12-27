@@ -78,3 +78,28 @@ test("chat focuses the existing contact section from the home page", async ({ pa
   await expect(contact).toBeFocused();
   await expect(contact).toBeInViewport();
 });
+
+test("holding Enter waits for the preceding home section to settle", async ({ page }) => {
+  await page.goto(sitePath("/en/"));
+  await page.keyboard.press("Tab");
+  const contact = page.locator("#contact");
+  await expect(contact).toBeAttached();
+  await page.getByRole("button", { name: "Open chat" }).press("Enter");
+  await expect(page.locator("#chat-composer")).toBeFocused();
+  await contact.evaluate((section) => {
+    const loading = document.createElement("div");
+    loading.dataset.deferredSection = "";
+    loading.id = "delayed-section";
+    section.before(loading);
+  });
+  await page.locator('#mt-chat-dialog a[href$="#contact"]').last().press("Enter");
+  await expect(page).toHaveURL(/#contact$/);
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true }));
+    const content = document.createElement("div");
+    content.style.height = "200vh";
+    document.getElementById("delayed-section")?.replaceWith(content);
+  });
+  await expect(contact).toBeFocused();
+  await expect(contact).toBeInViewport();
+});

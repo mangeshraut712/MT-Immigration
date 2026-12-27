@@ -5,20 +5,23 @@ import { HeroSection } from "@/components/sections/HeroSection";
 import { HomeDeferredSections } from "@/components/sections/HomeDeferredSections";
 import { getLanguageAlternates, siteConfig } from "@/config/site";
 
-const StatsSection = dynamic(() =>
-  import("@/components/sections/StatsSection").then((mod) => mod.StatsSection),
+function LoadingSection() {
+  return <div aria-hidden="true" data-deferred-section="" />;
+}
+
+const StatsSection = dynamic(
+  () => import("@/components/sections/StatsSection").then((mod) => mod.StatsSection),
+  { loading: LoadingSection },
 );
 
-const ProcessSection = dynamic(() =>
-  import("@/components/sections/ProcessSection").then(
-    (mod) => mod.ProcessSection,
-  ),
+const ProcessSection = dynamic(
+  () => import("@/components/sections/ProcessSection").then((mod) => mod.ProcessSection),
+  { loading: LoadingSection },
 );
 
-const ServicesSection = dynamic(() =>
-  import("@/components/sections/ServicesSection").then(
-    (mod) => mod.ServicesSection,
-  ),
+const ServicesSection = dynamic(
+  () => import("@/components/sections/ServicesSection").then((mod) => mod.ServicesSection),
+  { loading: LoadingSection },
 );
 
 export async function generateMetadata({
