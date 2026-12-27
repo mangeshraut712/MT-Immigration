@@ -60,6 +60,21 @@ test("chat reveals an external opener but leaves contact navigation alone", asyn
   });
   await page.locator('#mt-chat-dialog a[href$="#contact"]').last().press("Enter");
   await expect(page).toHaveURL(/#contact$/);
+  await expect(page.locator("#contact")).toBeInViewport();
+  await expect(page.locator("#contact")).toBeFocused();
   await expect(composer).toHaveCount(0);
   await expect(page.locator("body")).not.toHaveAttribute("data-launcher-focused", "true");
+});
+
+test("chat focuses the existing contact section from the home page", async ({ page }) => {
+  await page.goto(sitePath("/en/"));
+  await page.keyboard.press("Tab");
+  const contact = page.locator("#contact");
+  await expect(contact).toBeAttached();
+  await page.getByRole("button", { name: "Open chat" }).press("Enter");
+  await expect(page.locator("#chat-composer")).toBeFocused();
+  await page.locator('#mt-chat-dialog a[href$="#contact"]').last().press("Enter");
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(contact).toBeFocused();
+  await expect(contact).toBeInViewport();
 });

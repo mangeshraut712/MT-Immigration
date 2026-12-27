@@ -303,10 +303,18 @@ export function ChatBot() {
     setDictationStatus(null);
   }
 
-  function closeForNavigation() {
+  function closeForNavigation(event: { preventDefault(): void }, href?: string) {
     // Let the destination take focus instead of returning to the chat launcher.
     lastFocusedElementRef.current = null;
     closeChat();
+    // On the home page the section is already mounted, so its mount effect won't run.
+    const contact = href === "/#contact" ? document.getElementById("contact") : null;
+    if (contact) {
+      event.preventDefault();
+      window.location.hash = "contact";
+      contact.focus({ preventScroll: true });
+      contact.scrollIntoView({ block: "start" });
+    }
   }
 
   function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -775,7 +783,7 @@ export function ChatBot() {
                           >
                             <Link
                               href={localizeHref(pathname, message.action.link)}
-                              onNavigate={closeForNavigation}
+                              onNavigate={(event) => closeForNavigation(event, message.action?.link)}
                             >
                               {message.action.label}{" "}
                               <ExternalLink size={10} className="ml-2 opacity-70" />
@@ -945,7 +953,7 @@ export function ChatBot() {
               <div className="mt-2 text-center">
                 <Link
                   href={localizeHref(pathname, "/#contact")}
-                  onNavigate={closeForNavigation}
+                  onNavigate={(event) => closeForNavigation(event, "/#contact")}
                   className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {copy.requestReview}{" "}

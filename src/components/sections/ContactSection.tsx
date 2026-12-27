@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import IntakeForm from "@/components/features/intake/IntakeForm";
@@ -46,10 +47,43 @@ export function ContactSection() {
       icon: contactIcons[index],
     }))
     .filter((item) => process.env.NEXT_PUBLIC_STATIC_PAGES !== "true" || !item.href);
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const container = section?.parentElement;
+    if (!section || !container || window.location.hash !== "#contact") return;
+
+    // The router can visit the fragment before this client-only section exists.
+    // Wait for earlier sections to replace their short loading placeholders.
+    const controller = new AbortController();
+    const observer = new MutationObserver(reveal);
+    const cancel = () => {
+      observer.disconnect();
+      controller.abort();
+    };
+    function reveal() {
+      if (!section || !container || controller.signal.aborted) return;
+      const pending = container.querySelector("[data-deferred-section]");
+      if (pending && pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING) return;
+      cancel();
+      if (window.location.hash !== "#contact") return;
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+    for (const event of ["keydown", "pointerdown", "wheel", "touchstart", "popstate"]) {
+      window.addEventListener(event, cancel, { signal: controller.signal, passive: true });
+    }
+    observer.observe(container, { childList: true });
+    reveal();
+    return cancel;
+  }, []);
+
   const feeOptions = tContact.raw("feeOptions") as FeeOption[];
 
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       id="contact"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >
