@@ -3,21 +3,26 @@ import { useCallback } from 'react';
 
 // Copy to clipboard hook
 export function useCopyToClipboard() {
-    const [copied, setCopied] = useState(false);
+    const [status, setStatus] = useState<'idle' | 'pending' | 'copied' | 'failed'>('idle');
+
+    useEffect(() => {
+        if (status !== 'copied') return;
+        const timer = setTimeout(() => setStatus('idle'), 2000);
+        return () => clearTimeout(timer);
+    }, [status]);
 
     const copy = useCallback(async (text: string) => {
+        if (status === 'pending') return;
+        setStatus('pending');
         try {
             await navigator.clipboard.writeText(text);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-            return true;
-        } catch (err) {
-            console.error('Failed to copy text: ', err);
-            return false;
+            setStatus('copied');
+        } catch {
+            setStatus('failed');
         }
-    }, []);
+    }, [status]);
 
-    return { copy, copied };
+    return { copy, status };
 }
 
 // Local storage hook with SSR safety
