@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, Suspense, useEffect, useState } from "react";
+import { startTransition, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -290,9 +290,15 @@ export function InsightsPageClient(props: InsightsProps) {
   );
 }
 
+const subscribeToHydration = () => () => {};
+
 function FilteredInsights(props: InsightsProps) {
   const params = useSearchParams();
-  return <InsightsList {...props} initialView={params.get("view") ?? props.initialView} />;
+  // Hydrate the same full feed that was exported before applying a deep link.
+  // useSearchParams handles subsequent history and filter changes.
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const view = hydrated ? params.get("view") ?? props.initialView : props.initialView;
+  return <InsightsList {...props} initialView={view} />;
 }
 
 function InsightsList({ initialFeed, initialView, returnHref }: InsightsProps) {

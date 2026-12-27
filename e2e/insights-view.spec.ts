@@ -24,8 +24,12 @@ test("changing a filter keeps the URL and browser history in sync", async ({ pag
   expect(url.searchParams.get("view")).toBe("news");
   expect(url.searchParams.get("from")).toBe("home-insights");
   expect(url.hash).toBe("#top");
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.reload();
   await expect(news).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#featured-story")).toHaveCount(0);
+  expect(errors).toEqual([]);
   await all.click();
   expect(new URL(page.url()).searchParams.has("view")).toBe(false);
   await page.goBack();
