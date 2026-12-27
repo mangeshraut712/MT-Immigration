@@ -270,10 +270,21 @@ export function ChatBot() {
   }, []);
 
   useEffect(() => {
+    // AnimatePresence keeps the closing panel mounted until the fade ends.
+    if (dialogRef.current) dialogRef.current.inert = !isOpen;
     if (!isOpen) {
       recognitionRef.current?.stop();
       recognitionRef.current = null;
-      lastFocusedElementRef.current?.focus?.();
+      const previous = lastFocusedElementRef.current;
+      if (previous) {
+        // The original launcher unmounts after its exit animation.
+        const target =
+          previous.isConnected && previous !== document.body && !dialogRef.current?.contains(previous)
+            ? previous
+            : triggerButtonRef.current;
+        target?.focus({ preventScroll: true });
+        lastFocusedElementRef.current = null;
+      }
       return;
     }
 
