@@ -23,6 +23,16 @@ const STORAGE_KEY = "mt-immigration-theme";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function readTheme(): Theme {
+  if (typeof window === "undefined") return "system";
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return saved === "light" || saved === "dark" ? saved : "system";
+  } catch {
+    return "system";
+  }
+}
+
 function getSystemTheme(): ResolvedTheme {
   if (typeof window === "undefined") {
     return "light";
@@ -40,22 +50,10 @@ function applyTheme(theme: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") {
-      return "system";
-    }
-
-    return (window.localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
-  });
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => {
-    if (typeof window === "undefined") {
-      return "light";
-    }
-
-    const storedTheme =
-      (window.localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
-    return storedTheme === "system" ? getSystemTheme() : storedTheme;
-  });
+  const [theme, setThemeState] = useState<Theme>(readTheme);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    theme === "system" ? getSystemTheme() : theme,
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -71,22 +69,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener("change", syncTheme);
   }, [theme]);
 
-  const value = useMemo<ThemeContextValue>(
-    () => ({
+  const value = useMemo<ThemeContextValue>(() => {
+    function setTheme(nextTheme: Theme) {
+      setThemeState(nextTheme);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, nextTheme);
+      } catch {
+        // The current page can still change theme without persistence.
+      }
+    }
+
+    return {
       theme,
       resolvedTheme,
-      setTheme: (nextTheme) => {
-        setThemeState(nextTheme);
-        window.localStorage.setItem(STORAGE_KEY, nextTheme);
-      },
-      toggleTheme: () => {
-        const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-        setThemeState(nextTheme);
-        window.localStorage.setItem(STORAGE_KEY, nextTheme);
-      },
-    }),
-    [resolvedTheme, theme],
-  );
+      setTheme,
+      toggleTheme: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+    };
+  }, [resolvedTheme, theme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
