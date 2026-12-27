@@ -49,6 +49,17 @@ test("language menu supports escape", async ({ page }) => {
   await expect(menu).toHaveCount(0);
 });
 
+test("clicking the language trigger again dismisses the menu and restores focus", async ({ page }) => {
+  await page.goto(sitePath("/en/"));
+  const trigger = page.getByRole("button", { name: /Current language/ });
+  await trigger.click();
+  await expect(page.locator('[role="menuitem"][aria-current="true"]')).toBeFocused();
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
 test("mobile navigation opens and closes from the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(sitePath("/en/"));
