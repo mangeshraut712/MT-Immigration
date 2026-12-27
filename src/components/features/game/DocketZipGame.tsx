@@ -337,7 +337,7 @@ function LocalDocket() {
   const [isSolved, setIsSolved] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [isTracing, setIsTracing] = useState(false);
+  const tracePointer = useRef<number | null>(null);
   const [solvedStreak, setSolvedStreak] = useState<number | null>(null);
   const { copied, copy } = useCopyToClipboard();
   const suppressNextClickRef = useRef<number | null>(null);
@@ -384,7 +384,7 @@ function LocalDocket() {
     setIsSolved(false);
     setElapsedSeconds(0);
     setStartedAt(null);
-    setIsTracing(false);
+    tracePointer.current = null;
     setSolvedStreak(null);
     if (!options?.preserveStageHints) {
       setStageHintsUsed(0);
@@ -469,7 +469,7 @@ function LocalDocket() {
     );
     setFeedback(null);
     setHintCell(null);
-    setIsTracing(false);
+    tracePointer.current = null;
     if (path.length <= 2) {
       setElapsedSeconds(0);
       setStartedAt(null);
@@ -677,7 +677,8 @@ function LocalDocket() {
     );
   }
 
-  function beginTrace(targetIndex: number, moveTimestamp: number) {
+  function beginTrace(targetIndex: number, moveTimestamp: number, pointerId: number) {
+    if (tracePointer.current !== null) return;
     suppressNextClickRef.current = null;
     if (isSolved) {
       return;
@@ -686,7 +687,7 @@ function LocalDocket() {
     const currentIndex = path[path.length - 1];
 
     if (targetIndex === currentIndex) {
-      setIsTracing(true);
+      tracePointer.current = pointerId;
       setFeedback("Trace forward from the highlighted fact.");
       suppressNextClickRef.current = targetIndex;
       return;
@@ -696,14 +697,14 @@ function LocalDocket() {
       isAdjacent(model, currentIndex, targetIndex) ||
       targetIndex === path[path.length - 2]
     ) {
-      setIsTracing(true);
+      tracePointer.current = pointerId;
       suppressNextClickRef.current = targetIndex;
       handleCellClick(targetIndex, moveTimestamp);
     }
   }
 
-  function extendTrace(targetIndex: number, moveTimestamp: number) {
-    if (!isTracing || isSolved) {
+  function extendTrace(targetIndex: number, moveTimestamp: number, pointerId: number) {
+    if (tracePointer.current !== pointerId || isSolved) {
       return;
     }
 
@@ -720,8 +721,9 @@ function LocalDocket() {
     }
   }
 
-  function endTrace() {
-    setIsTracing(false);
+  function endTrace(event: React.PointerEvent<HTMLDivElement>) {
+    if (tracePointer.current !== event.pointerId) return;
+    tracePointer.current = null;
   }
 
   return (
@@ -916,10 +918,10 @@ function LocalDocket() {
                     }}
                     onPointerDown={(event) => {
                       if (event.button !== 0) return;
-                      beginTrace(openCell.openIndex, event.timeStamp);
+                      beginTrace(openCell.openIndex, event.timeStamp, event.pointerId);
                     }}
                     onPointerEnter={(event) =>
-                      extendTrace(openCell.openIndex, event.timeStamp)
+                      extendTrace(openCell.openIndex, event.timeStamp, event.pointerId)
                     }
                     className={cn(
                       "relative aspect-square rounded-2xl border border-border bg-card text-left transition-all",
