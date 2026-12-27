@@ -298,10 +298,12 @@ function FilteredInsights(props: InsightsProps) {
   // useSearchParams handles subsequent history and filter changes.
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const view = hydrated ? params.get("view") ?? props.initialView : props.initialView;
-  return <InsightsList {...props} initialView={view} />;
+  return <InsightsList {...props} initialView={view} filtersReady={hydrated} />;
 }
 
-function InsightsList({ initialFeed, initialView, returnHref }: InsightsProps) {
+function InsightsList({
+  initialFeed, initialView, returnHref, filtersReady = false,
+}: InsightsProps & { filtersReady?: boolean }) {
   const locale = useLocale();
   const uiLocale = getRuntimeUiLocale(locale);
   const copy = runtimeUiCopy[uiLocale].insights;
@@ -512,6 +514,7 @@ function InsightsList({ initialFeed, initialView, returnHref }: InsightsProps) {
                 <button
                   key={view.key}
                   type="button"
+                  disabled={!filtersReady}
                   aria-pressed={isActive}
                   onClick={() => selectView(view.key)}
                   className={cn(

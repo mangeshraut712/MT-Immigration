@@ -34,6 +34,20 @@ test("changing a filter keeps the URL and browser history in sync", async ({ pag
   expect(new URL(page.url()).searchParams.has("view")).toBe(false);
   await page.goBack();
   await expect(news).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#featured-story, #case-studies, #blogs")).toHaveCount(0);
+  await expect(page.locator("#news")).toBeVisible();
   await page.goForward();
   await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#featured-story, #case-studies, #news, #blogs")).toHaveCount(4);
+});
+
+test("the exported feed does not offer inert filters before hydration", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto(sitePath("/en/insights/"));
+    await expect(page.locator("#featured-story").first()).toBeAttached();
+    await expect(page.getByRole("button", { name: "News", exact: true })).toBeDisabled();
+  } finally {
+    await page.close();
+  }
 });
