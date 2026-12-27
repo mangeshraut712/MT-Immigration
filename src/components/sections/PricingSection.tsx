@@ -40,7 +40,6 @@ export function PricingSection() {
   return (
     <section
       ref={sectionRef}
-      tabIndex={-1}
       id="pricing"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >

@@ -53,7 +53,6 @@ export function ContactSection() {
   return (
     <section
       ref={sectionRef}
-      tabIndex={-1}
       id="contact"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >

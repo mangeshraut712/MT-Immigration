@@ -119,6 +119,9 @@ for (const [id, question] of [
       const section = page.locator(`#${id}`);
       await expect(section).toBeFocused();
       await expect(section).toBeInViewport();
+      await page.keyboard.press("Tab");
+      await expect(section).not.toBeFocused();
+      await expect(section).not.toHaveAttribute("tabindex", "-1");
     });
   }
 }

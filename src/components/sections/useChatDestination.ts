@@ -11,6 +11,7 @@ export function useChatDestination() {
 
     // Both a route change and the chat's same-page link can arrive before
     // earlier sections have replaced their loading placeholders.
+    const releaseFocusTarget = () => section.removeAttribute("tabindex");
     let stopWaiting = () => {};
     const requestReveal = () => {
       stopWaiting();
@@ -34,7 +35,11 @@ export function useChatDestination() {
         if (pending && (pending.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
         observer.disconnect();
         if (window.location.hash !== `#${section.id}`) return stopWaiting();
+        // A permanent tabindex lets fragment history steal focus from the mobile menu.
+        section.tabIndex = -1;
+        section.addEventListener("blur", releaseFocusTarget, { once: true });
         section.focus({ preventScroll: true });
+        if (document.activeElement !== section) releaseFocusTarget();
         section.scrollIntoView({ behavior: "instant", block: "start" });
         layout.observe(container);
         section.addEventListener("blur", stopWaiting, { signal, once: true });
@@ -60,6 +65,8 @@ export function useChatDestination() {
     requestReveal();
     return () => {
       section.removeEventListener("chat:reveal", requestReveal);
+      section.removeEventListener("blur", releaseFocusTarget);
+      releaseFocusTarget();
       stopWaiting();
     };
   }, []);

@@ -72,7 +72,6 @@ export function ServicesSection() {
   return (
     <section
       ref={sectionRef}
-      tabIndex={-1}
       id="services"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >
