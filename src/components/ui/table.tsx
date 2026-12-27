@@ -1,19 +1,54 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-  </div>
-));
+  React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string }
+>(({ className, scrollLabel, ...props }, ref) => {
+  const viewport = React.useRef<HTMLDivElement>(null);
+  const [overflowing, setOverflowing] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = viewport.current;
+    if (!el || !scrollLabel) return;
+    const measure = () => setOverflowing(el.scrollWidth > el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [scrollLabel]);
+
+  return (
+    <div
+      ref={viewport}
+      className="relative w-full overflow-auto focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      role={overflowing ? "region" : undefined}
+      aria-label={overflowing ? scrollLabel : undefined}
+      tabIndex={overflowing ? 0 : undefined}
+      onKeyDown={(event) => {
+        // WebKit can focus a scroll region without moving it on arrow keys.
+        if (
+          !overflowing || event.target !== event.currentTarget ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+        ) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          event.currentTarget.scrollBy({ left: event.key === "ArrowLeft" ? -64 : 64 });
+        }
+      }}
+    >
+      <table
+        ref={ref}
+        className={cn("w-full caption-bottom text-sm", className)}
+        {...props}
+      />
+    </div>
+  );
+});
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef<

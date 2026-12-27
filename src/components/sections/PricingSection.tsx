@@ -42,7 +42,7 @@ export function PricingSection() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(15,23,42,0.05),transparent_42%)]" />
 
       <div className="container-wide relative z-10">
-        <div className="grid lg:grid-cols-3 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
           {/* Sticky sidebar */}
           <motion.div
             variants={slideLeftVariants}
@@ -117,7 +117,7 @@ export function PricingSection() {
             className="lg:col-span-2"
           >
             <div className="surface-panel overflow-hidden rounded-2xl transition-shadow duration-500 hover:shadow-2xl md:rounded-3xl">
-              <Table className="min-w-2xl">
+              <Table className="min-w-2xl" scrollLabel={tPricing("heading")}>
                 <TableHeader>
                   <TableRow className="border-b border-border/70 bg-muted/45 hover:bg-muted/45">
                     <TableHead className="w-[40%] font-serif font-bold text-foreground py-6 text-lg pl-8">

@@ -71,6 +71,7 @@ Framed captures of the live site (current UI).
 ### 🌙 **Theming**
 - **Light + Dark Theme Support**: Manual theme toggle with persisted preference and semantic surface tokens
 - **Consistent Component Styling**: Shared surface utilities reduce one-off palette drift between sections
+- On narrow screens, Tab to the pricing table and use the horizontal arrow keys to read the remaining columns.
 - **Accessibility Compliant**: WCAG-aware contrast and focus styling across primary components
 
 ### 📱 **Mobile-First PWA Experience**
