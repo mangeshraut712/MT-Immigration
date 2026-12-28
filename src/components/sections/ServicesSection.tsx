@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -61,6 +62,7 @@ export function ServicesSection() {
   const pathname = usePathname();
   const tServices = useTranslations("services");
   const shouldReduceMotion = useReducedMotion();
+  const destination = useRef<"pricing" | "contact" | null>(null);
   const services = (tServices.raw("items") as ServiceItem[]).map((service) => ({
     ...service,
     icon: serviceIcons[service.id],
@@ -140,7 +142,23 @@ export function ServicesSection() {
                 </motion.button>
               </DialogTrigger>
 
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[90vh]">
+              <DialogContent
+                className="max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[90vh]"
+                onCloseAutoFocus={(event) => {
+                  // Keep normal trigger restoration for Escape and opening a new tab.
+                  const id = destination.current;
+                  destination.current = null;
+                  if (!id) return;
+                  const heading = document.querySelector<HTMLElement>(`#${id} h2`);
+                  if (!heading) return;
+                  event.preventDefault();
+                  heading.tabIndex = -1;
+                  heading.addEventListener("blur", () => heading.removeAttribute("tabindex"), { once: true });
+                  // Following the same hash again need not cause a router scroll.
+                  heading.closest("section")?.scrollIntoView({ block: "start" });
+                  heading.focus({ preventScroll: true });
+                }}
+              >
                 <DialogHeader>
                   <div className="flex items-center gap-4 mb-4">
                     <div className="rounded-xl bg-muted p-3 text-foreground">
@@ -223,7 +241,10 @@ export function ServicesSection() {
                     className="h-12 flex-1 rounded-xl bg-foreground text-base text-background hover:opacity-92"
                   >
                     <DialogClose asChild>
-                      <Link href={localizeHref(pathname, "/#contact")}>
+                      <Link
+                        href={localizeHref(pathname, "/#contact")}
+                        onNavigate={() => { destination.current = "contact"; }}
+                      >
                         {process.env.NEXT_PUBLIC_STATIC_PAGES === "true" ? tCommon("previewForm") : tServices("bookConsultation")}
                         <ArrowRight size={16} className="ml-2" />
                       </Link>
@@ -235,7 +256,10 @@ export function ServicesSection() {
                     asChild
                   >
                     <DialogClose asChild>
-                      <Link href={localizeHref(pathname, "/#pricing")}>
+                      <Link
+                        href={localizeHref(pathname, "/#pricing")}
+                        onNavigate={() => { destination.current = "pricing"; }}
+                      >
                         {tServices("viewPricing", { price: service.price })}
                       </Link>
                     </DialogClose>
