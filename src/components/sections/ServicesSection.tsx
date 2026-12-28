@@ -1,5 +1,7 @@
 "use client";
 
+import { useChatDestination } from "./useChatDestination";
+
 import { motion, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import { usePathname } from "next/navigation";
@@ -58,6 +60,7 @@ type ServiceItem = {
 };
 
 export function ServicesSection() {
+  const sectionRef = useChatDestination();
   const tCommon = useTranslations("common");
   const pathname = usePathname();
   const tServices = useTranslations("services");
@@ -70,6 +73,7 @@ export function ServicesSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >

@@ -1,5 +1,6 @@
 "use client";
 
+import { useChatDestination } from "./useChatDestination";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import IntakeForm from "@/components/features/intake/IntakeForm";
@@ -46,10 +47,12 @@ export function ContactSection() {
       icon: contactIcons[index],
     }))
     .filter((item) => process.env.NEXT_PUBLIC_STATIC_PAGES !== "true" || !item.href);
+  const sectionRef = useChatDestination();
   const feeOptions = tContact.raw("feeOptions") as FeeOption[];
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="section-padding relative overflow-hidden bg-gradient-subtle"
     >

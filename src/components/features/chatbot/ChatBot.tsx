@@ -270,10 +270,21 @@ export function ChatBot() {
   }, []);
 
   useEffect(() => {
+    // AnimatePresence keeps the closing panel mounted until the fade ends.
+    if (dialogRef.current) dialogRef.current.inert = !isOpen;
     if (!isOpen) {
       recognitionRef.current?.stop();
       recognitionRef.current = null;
-      lastFocusedElementRef.current?.focus?.();
+      const previous = lastFocusedElementRef.current;
+      if (previous) {
+        // The original launcher unmounts after its exit animation.
+        const target =
+          previous.isConnected && previous !== document.body && !dialogRef.current?.contains(previous)
+            ? previous
+            : triggerButtonRef.current;
+        target?.focus();
+        lastFocusedElementRef.current = null;
+      }
       return;
     }
 
@@ -290,6 +301,22 @@ export function ChatBot() {
     setIsOpen(false);
     setIsDictating(false);
     setDictationStatus(null);
+  }
+
+  function closeForNavigation(event: { preventDefault(): void }, href?: string) {
+    // Let the destination take focus instead of returning to the chat launcher.
+    lastFocusedElementRef.current = null;
+    closeChat();
+    // On the home page the section is already mounted, so its mount effect won't run.
+    const id = href?.match(/^\/#(contact|services|pricing)$/)?.[1];
+    const destination = id && document.getElementById(id);
+    if (destination) {
+      event.preventDefault();
+      // Avoid a fragment popstate cancelling the pending reveal.
+      const hash = `#${destination.id}`;
+      if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+      destination.dispatchEvent(new Event("chat:reveal"));
+    }
   }
 
   function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -758,7 +785,7 @@ export function ChatBot() {
                           >
                             <Link
                               href={localizeHref(pathname, message.action.link)}
-                              onClick={closeChat}
+                              onNavigate={(event) => closeForNavigation(event, message.action?.link)}
                             >
                               {message.action.label}{" "}
                               <ExternalLink size={10} className="ml-2 opacity-70" />
@@ -928,7 +955,7 @@ export function ChatBot() {
               <div className="mt-2 text-center">
                 <Link
                   href={localizeHref(pathname, "/#contact")}
-                  onClick={closeChat}
+                  onNavigate={(event) => closeForNavigation(event, "/#contact")}
                   className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {copy.requestReview}{" "}

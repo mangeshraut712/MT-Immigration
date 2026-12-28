@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 function DeferredSection() {
-  return <div aria-hidden="true" className="min-h-24" />;
+  return <div aria-hidden="true" data-deferred-section="" className="min-h-24" />;
 }
 
 const WhyChooseUsSection = dynamic(
