@@ -64,7 +64,11 @@ export function useChatDestination() {
     };
 
     section.addEventListener("chat:reveal", requestReveal);
-    requestReveal();
+    // Initial hydration must not take focus from a reader who already
+    // reached a control. Explicit chat navigation still requests a reveal.
+    if (!document.activeElement || document.activeElement === document.body) {
+      requestReveal();
+    }
     return () => {
       section.removeEventListener("chat:reveal", requestReveal);
       section.removeEventListener("blur", releaseFocusTarget);

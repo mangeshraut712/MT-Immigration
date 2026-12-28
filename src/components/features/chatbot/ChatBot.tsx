@@ -312,7 +312,9 @@ export function ChatBot() {
     const destination = id && document.getElementById(id);
     if (destination) {
       event.preventDefault();
-      window.location.hash = destination.id;
+      // Avoid a fragment popstate cancelling the pending reveal.
+      const hash = `#${destination.id}`;
+      if (window.location.hash !== hash) window.history.pushState(null, "", hash);
       destination.dispatchEvent(new Event("chat:reveal"));
     }
   }
