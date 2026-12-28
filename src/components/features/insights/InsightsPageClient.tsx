@@ -1,8 +1,8 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import {
@@ -275,15 +275,35 @@ function findTopicHref(feed: InsightsFeedData, topic: string) {
     : "#news";
 }
 
-export function InsightsPageClient({
-  initialFeed,
-  initialView = "all",
-  returnHref,
-}: {
+type InsightsProps = {
   initialFeed: InsightsFeedData;
   initialView?: string;
   returnHref?: string;
-}) {
+};
+
+export function InsightsPageClient(props: InsightsProps) {
+  // Keep the full feed in the static export until the URL is available.
+  return (
+    <Suspense fallback={<InsightsList {...props} />}>
+      <FilteredInsights {...props} />
+    </Suspense>
+  );
+}
+
+const subscribeToHydration = () => () => {};
+
+function FilteredInsights(props: InsightsProps) {
+  const params = useSearchParams();
+  // Hydrate the same full feed that was exported before applying a deep link.
+  // useSearchParams handles subsequent history and filter changes.
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const view = hydrated ? params.get("view") ?? props.initialView : props.initialView;
+  return <InsightsList {...props} initialView={view} filtersReady={hydrated} />;
+}
+
+function InsightsList({
+  initialFeed, initialView, returnHref, filtersReady = false,
+}: InsightsProps & { filtersReady?: boolean }) {
   const locale = useLocale();
   const uiLocale = getRuntimeUiLocale(locale);
   const copy = runtimeUiCopy[uiLocale].insights;
@@ -297,11 +317,15 @@ export function InsightsPageClient({
   const [feed, setFeed] = useState(initialFeed);
   const [isRefreshing, setIsRefreshing] = useState(process.env.NEXT_PUBLIC_STATIC_PAGES !== "true");
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [activeView, setActiveView] = useState<InsightsView>(
-    insightViews.some((view) => view.key === initialView)
-      ? (initialView as InsightsView)
-      : "all",
-  );
+  const activeView = insightViews.find((view) => view.key === initialView)?.key ?? "all";
+
+  function selectView(view: InsightsView) {
+    if (view === activeView) return;
+    const url = new URL(window.location.href);
+    if (view === "all") url.searchParams.delete("view");
+    else url.searchParams.set("view", view);
+    window.history.pushState(null, "", url);
+  }
 
   useEffect(() => {
     // GitHub Pages serves the built-in feed without the server refresh route.
@@ -490,7 +514,9 @@ export function InsightsPageClient({
                 <button
                   key={view.key}
                   type="button"
-                  onClick={() => setActiveView(view.key)}
+                  disabled={!filtersReady}
+                  aria-pressed={isActive}
+                  onClick={() => selectView(view.key)}
                   className={cn(
                     "rounded-full border px-4 py-2 text-sm font-medium transition-all",
                     isActive
