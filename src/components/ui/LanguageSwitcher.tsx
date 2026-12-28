@@ -146,7 +146,14 @@ export function LanguageSwitcher({
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setIsOpen((currentValue) => !currentValue)}
+        onMouseDown={(event) => {
+          // WebKit can blur the focused menu item before click and reopen the menu.
+          if (isOpen && event.button === 0) event.preventDefault();
+        }}
+        onClick={() => {
+          if (isOpen) closeMenu(true);
+          else setIsOpen(true);
+        }}
         disabled={isPending}
         className="flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={`Current language: ${localeNames[currentLocale]}. Change language.`}
