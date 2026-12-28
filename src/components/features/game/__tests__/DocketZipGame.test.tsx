@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, waitFor, render, screen } from "@testing-library/react";
 
 import {
   DocketZipGame,
@@ -200,5 +200,59 @@ describe("getChallengeFinishMessage", () => {
       new RegExp(`^${puzzleModels.length} dockets, one clean run\\.`),
     );
     expect(puzzleModels.length).not.toBe(3);
+  });
+});
+
+describe("result sharing", () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+
+  function setClipboard(value: { writeText: jest.Mock } | undefined) {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value });
+  }
+
+  afterEach(() => {
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  });
+
+  it("offers the exact result after denial and clears it on successful retry", async () => {
+    const writeText = jest.fn().mockRejectedValueOnce(new Error("Denied")).mockResolvedValueOnce(undefined);
+    setClipboard({ writeText });
+    render(<DocketZipGame />);
+    playCurrentStage();
+    const button = screen.getByRole("button", { name: "Copy Run Result" });
+    fireEvent.click(button);
+    const result = await screen.findByRole("textbox", { name: "Result to copy" });
+    expect(result).toHaveValue(writeText.mock.calls[0][0]);
+    expect(result).toHaveAttribute("readonly");
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByText("Copied")).toBeVisible());
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("allows manual copy when the browser has no clipboard", async () => {
+    setClipboard(undefined);
+    render(<DocketZipGame />);
+    fireEvent.click(screen.getByText("Practice Mode"));
+    playCurrentStage();
+    fireEvent.click(screen.getByText("Copy Result"));
+    const result = await screen.findByLabelText("Result to copy");
+    expect((result as HTMLTextAreaElement).value).toContain("Solved in");
+  });
+
+  it("ignores repeated activation and late completion after advancing", async () => {
+    let finish!: () => void;
+    const writeText = jest.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+    setClipboard({ writeText });
+    render(<DocketZipGame />);
+    playCurrentStage();
+    const button = screen.getByRole("button", { name: "Copy Run Result" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(writeText).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText(/continue to stage/i));
+    playCurrentStage();
+    await act(async () => finish());
+    await waitFor(() => expect(screen.getByText("Copy Run Result")).toBeVisible());
   });
 });

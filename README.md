@@ -856,6 +856,7 @@ Typical expected results:
 - **Critical Path Reduction**: Footer moved to the server, global client enhancements defer until interaction, and lower homepage sections load through a deferred client wrapper.
 
 ### Brief Break, Theme & UX Polish (March 2026)
+- **Copying results**: If clipboard access fails in Chamber Run or Practice Mode, select the result text to copy it manually or retry the button.
 - **Chamber Run Expanded**: The Brief Break game now supports a staged multi-docket run instead of ending after the first puzzle.
 - **More Dockets Added**: Additional handcrafted puzzle boards increase run length and variation.
 - **Run Mechanics Added**: Shared hint budget, per-stage par times, and difficulty tags make the game more strategic without changing the core rules.

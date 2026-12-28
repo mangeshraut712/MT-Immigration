@@ -290,6 +290,40 @@ function buildChallengeShareText(
   ].join("\n");
 }
 
+// Keep permission requests and feedback local to this completed result.
+function ResultCopy({ label, text }: { label: string; text: string }) {
+  const { copy, status } = useCopyToClipboard();
+
+  return (
+    <>
+      <Button
+        type="button"
+        onClick={() => copy(text)}
+        aria-disabled={status === "pending"}
+        className="rounded-full bg-foreground text-background hover:opacity-90"
+      >
+        <Copy className="mr-2 h-4 w-4" />
+        <span aria-live="polite">
+          {status === "pending" ? "Copying…" : status === "copied" ? "Copied" : label}
+        </span>
+      </Button>
+      {status === "failed" && (
+        <div className="min-w-0 basis-full">
+          <p role="alert">Copy failed. Select the result below to copy it manually or try again.</p>
+          <textarea
+            aria-label="Result to copy"
+            className="mt-2 block w-full rounded-lg bg-white p-3 text-sm text-zinc-950"
+            readOnly
+            rows={5}
+            value={text}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 function isAdjacent(model: PuzzleModel, fromIndex: number, toIndex: number) {
   return model.adjacency[fromIndex].includes(toIndex);
 }
@@ -339,7 +373,6 @@ function LocalDocket() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const tracePointer = useRef<number | null>(null);
   const [solvedStreak, setSolvedStreak] = useState<number | null>(null);
-  const { copied, copy } = useCopyToClipboard();
   const suppressNextClickRef = useRef<number | null>(null);
 
   const visitedOrder = useMemo(
@@ -659,23 +692,6 @@ function LocalDocket() {
       showHint();
     }
   });
-
-  async function copyScore() {
-    await copy(
-      gameMode === "challenge"
-        ? buildChallengeShareText(
-            challengeResults.length,
-            totalStages,
-            runElapsedSeconds,
-            challengeHintsRemaining,
-          )
-        : buildShareText(
-            model.puzzle,
-            elapsedSeconds,
-            solvedStreak ?? stats.streak,
-          ),
-    );
-  }
 
   function beginTrace(targetIndex: number, moveTimestamp: number, pointerId: number) {
     if (tracePointer.current !== null && tracePointer.current !== pointerId) return;
@@ -1190,14 +1206,19 @@ function LocalDocket() {
             ) : null}
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                type="button"
-                onClick={copyScore}
-                className="rounded-full bg-foreground text-background hover:opacity-90"
-              >
-                <Copy className="mr-2 h-4 w-4" />
-                {copied ? "Copied" : gameMode === "challenge" ? "Copy Run Result" : "Copy Result"}
-              </Button>
+              <ResultCopy
+                label={gameMode === "challenge" ? "Copy Run Result" : "Copy Result"}
+                text={
+                  gameMode === "challenge"
+                    ? buildChallengeShareText(
+                        challengeResults.length,
+                        totalStages,
+                        runElapsedSeconds,
+                        challengeHintsRemaining,
+                      )
+                    : buildShareText(model.puzzle, elapsedSeconds, solvedStreak ?? stats.streak)
+                }
+              />
               {hasNextStage ? (
                 <Button
                   type="button"
