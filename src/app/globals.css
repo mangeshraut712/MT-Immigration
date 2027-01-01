@@ -646,15 +646,17 @@
       padding-inline: min(1rem, 4vw);
     }
 
-    /* The timeline marker and its gutter otherwise consume half the card. */
-    #process .pl-20 {
-      padding-left: 0;
-      padding-top: 4rem;
-    }
+    @media (width < 48rem) {
+      /* The timeline marker and its gutter otherwise consume half the card. */
+      #process .pl-20 {
+        padding-left: 0;
+        padding-top: 4rem;
+      }
 
-    /* The marker now sits above the card, so there is no side gap to bridge. */
-    #process .bg-card > .absolute.h-px {
-      display: none;
+      /* The marker now sits above the card, so there is no side gap to bridge. */
+      #process .bg-card > .absolute.h-px {
+        display: none;
+      }
     }
 
     #planner [role="group"],
