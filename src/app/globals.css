@@ -614,3 +614,63 @@
 .delay-500 {
   animation-delay: 500ms;
 }
+
+/* Use the available page width in text units. Keep normal phone layouts at 20em and above. */
+#main-content:has(#planner) {
+  container: home / inline-size;
+}
+
+@container home (width < 20em) {
+  #main-content > div {
+    :is(h1, h2, h3, p, li, a, button, label) {
+      overflow-wrap: break-word;
+    }
+
+    .grid > *,
+    .flex > :is(p, h2, h3, a, button, label, span:not(.shrink-0)),
+    .flex > div:has(p, h3, span),
+    #planner :is(button, label, h2),
+    #process {
+      overflow-wrap: anywhere;
+      min-inline-size: 0;
+    }
+
+    :is(button, .inline-flex, [aria-labelledby="hero-title"] a) {
+      max-inline-size: 100%;
+    }
+
+    :is(a, button).whitespace-nowrap:not([role="combobox"]) {
+      white-space: normal;
+      height: auto;
+      min-height: 2.25rem;
+      padding-inline: min(1rem, 4vw);
+    }
+
+    @media (width < 48rem) {
+      /* The timeline marker and its gutter otherwise consume half the card. */
+      #process .pl-20 {
+        padding-left: 0;
+        padding-top: 4rem;
+      }
+
+      /* The marker now sits above the card, so there is no side gap to bridge. */
+      #process .bg-card > .absolute.h-px {
+        display: none;
+      }
+    }
+
+    #planner [role="group"],
+    #planner div:has(> button + button),
+    #payments .flex.justify-between {
+      flex-wrap: wrap;
+    }
+
+    #process li {
+      gap: 0.5rem;
+    }
+
+    :is(.p-6, .p-8, .px-8) {
+      padding-inline: min(1.5rem, 6vw);
+    }
+  }
+}

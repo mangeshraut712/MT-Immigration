@@ -6,6 +6,8 @@ import { SiteLogo } from "@/components/branding/SiteLogo";
 import { firmConfig } from "@/config/firm";
 import { localizeHrefForLocale } from "@/i18n/routing";
 
+import Copyright from "./Copyright";
+
 type FooterLinkGroup = {
   name: string;
   href: string;
@@ -20,7 +22,7 @@ export default async function Footer({ locale }: { locale: string }) {
   const homeHref = localizeHrefForLocale(locale, "/");
 
   return (
-    <footer className="border-t border-border/70 bg-card text-card-foreground">
+    <footer className="border-t border-border/70 bg-card text-card-foreground [overflow-wrap:anywhere] [&_a]:max-w-full">
       <div className="container-wide py-12 md:py-16">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-5 md:gap-6">
           <div className="col-span-2 md:col-span-1">
@@ -98,12 +100,7 @@ export default async function Footer({ locale }: { locale: string }) {
           </p>
 
           <div className="flex flex-col items-start justify-between gap-3 text-xs text-muted-foreground md:flex-row md:items-center">
-            <p>
-              {tFooter("copyright", {
-                year: new Date().getFullYear(),
-                name: firmConfig.name,
-              })}
-            </p>
+            <Copyright buildYear={new Date().getFullYear()} name={firmConfig.name} />
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={localizeHrefForLocale(locale, "/privacy")}
