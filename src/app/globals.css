@@ -615,24 +615,23 @@
   animation-delay: 500ms;
 }
 
-/* Long translated words and enlarged text must fit narrow home-page cards. */
+/* Use the available page width in text units. Keep normal phone layouts at 20em and above. */
 #main-content:has(#planner) {
   container: home / inline-size;
 }
 
 @container home (width < 20em) {
   #main-content > div {
-    overflow-wrap: anywhere;
-
-    :is(.grid, .flex) > * {
+    .grid > * {
+      overflow-wrap: anywhere;
       min-inline-size: 0;
     }
 
-    :is(a, button, .inline-flex) {
+    :is(button, .inline-flex) {
       max-inline-size: 100%;
     }
 
-    :is(a, button).whitespace-nowrap {
+    :is(a, button).inline-flex.whitespace-nowrap:not([role="combobox"]) {
       white-space: normal;
       height: auto;
       min-height: 2.25rem;
